@@ -1,8 +1,222 @@
+/* Flush under the section above, except after a dark band, which needs the gap. */
+.section {
+  padding-top: 0;
+}
+:global(.band) + .section {
+  padding-top: clamp(70px, 8.5vw, 130px);
+}
+
+.reach {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 400px) 1fr;
+  gap: clamp(30px, 8vw, 120px);
+  padding: clamp(18px, 4.5vw, 64px);
+  color: #fff;
+  background:
+    radial-gradient(60% 90% at 62% 20%, #6b4429, transparent 70%),
+    radial-gradient(70% 90% at 100% 60%, #2b1b11, transparent 70%),
+    radial-gradient(60% 80% at 0% 100%, #b98558, transparent 75%),
+    linear-gradient(120deg, #8a5937, #2b1b11 60%, #0c0c0c);
+}
+
+/* the white card stretches with the panel, as in the concept */
+.formWrap {
+  display: grid;
+}
+.form {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 24px 24px 32px;
+  background: #fff;
+  color: #0a0a0a;
+  color-scheme: light;
+}
+.plate {
+  margin: -14px -14px 10px;
+  padding: 30px;
+  text-align: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  background:
+    radial-gradient(80% 120% at 0 100%, #b98558, transparent),
+    radial-gradient(70% 120% at 100% 0, #2b1b11, transparent), #4a2e1b;
+}
+.form h3 {
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.form label {
+  display: block;
+  margin: 6px 0 8px;
+  font-weight: 600;
+}
+.form input,
+.form textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #8a8a8a;
+  border-radius: 0;
+  background: #f1f1f1;
+  font-size: 16px;
+  transition:
+    border-color 0.25s,
+    color 0.25s;
+}
+.form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+.form [aria-invalid] {
+  border-color: #a4161a;
+}
+.form[data-clearing] input,
+.form[data-clearing] textarea {
+  color: transparent;
+}
+.form a {
+  color: #87522f;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.form a:hover {
+  color: #0a0a0a;
+}
+
+/* Closed, a slot takes no room. */
+.slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  font-size: 15px;
+  color: #444;
+  transition:
+    grid-template-rows 0.35s var(--ease),
+    opacity 0.35s var(--ease),
+    visibility 0s 0.35s;
+}
+.slot[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.35s var(--ease),
+    opacity 0.35s var(--ease),
+    visibility 0s;
+}
+.slot > div {
+  overflow: hidden;
+}
+/* the bottom padding leaves room for the link's focus ring inside the clipped box */
+.slot p {
+  transition: padding 0.35s var(--ease);
+}
+.slot[data-open] p {
+  padding: 8px 0 3px;
+}
+.slot:has(p[id]) {
+  color: #a4161a;
+}
+
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 12px;
+  border: 0;
+  background: #0a0a0a;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.35s var(--ease),
+    color 0.35s var(--ease);
+}
+.send:hover,
+.send:focus-visible {
+  background: var(--o);
+  color: #000;
+}
+.send[data-sending] {
+  cursor: progress;
+}
+.send span {
+  grid-area: 1 / 1;
+  transition: opacity 0.25s var(--ease);
+}
+.send span + span,
+.send[data-sending] span {
+  opacity: 0;
+}
+.send[data-sending] span + span {
+  opacity: 1;
+}
+
+.noscript {
+  margin-top: 8px;
+  font-size: 15px;
+  color: #444;
+}
+
+.reach :global(.chip) {
+  background: #fff;
+  color: #0a0a0a;
+}
 .title {
   margin: 18px 0 26px;
+}
+.reach h2 em {
+  color: #fff;
 }
 .text {
   max-width: 24em;
   margin-bottom: 28px;
   font-size: 18px;
+}
+.reach :global(.go) {
+  background: #fff;
+  color: #0a0a0a;
+}
+
+@media (max-width: 700px) {
+  .reach {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form input,
+  .form textarea,
+  .send,
+  .send span {
+    transition-duration: 0.2s;
+  }
+  .slot {
+    transition:
+      opacity 0.2s linear,
+      visibility 0s 0.2s;
+  }
+  .slot[data-open] {
+    transition: opacity 0.2s linear;
+  }
+  .slot p {
+    transition: none;
+  }
 }

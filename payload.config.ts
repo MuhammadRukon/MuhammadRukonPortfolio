@@ -18,6 +18,7 @@ import { Media } from "@/collections/Media";
 import { Experience } from "@/collections/Experience";
 import { Projects } from "@/collections/Projects";
 import { Videos } from "@/collections/Videos";
+import { Messages } from "@/collections/Messages";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -49,7 +50,7 @@ export default buildConfig({
   ],
 
   // Define and configure your collections in this array
-  collections: [Users, Skills, Education, Blogs, Media, Videos, Experience, Projects],
+  collections: [Users, Skills, Education, Blogs, Media, Videos, Experience, Projects, Messages],
 
   //Define and configure globals (single documents)
   globals: [Navigation, Home],
@@ -87,7 +88,7 @@ export default buildConfig({
   },
 
   // white listed urls
-  cors: ["http://localhost:3000", "https://muhammadrukonsportfolio.netlify.app"],
+  cors: ["http://localhost:3000", "https://rukon-swe.vercel.app"],
 
   // Your Payload secret - should be a complex and secure string, unguessable
   secret: process.env.PAYLOAD_SECRET || "",
