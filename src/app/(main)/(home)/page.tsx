@@ -1,4 +1,3 @@
-import type { Metadata, ResolvingMetadata } from "next";
 import { About } from "@/components/sections/about";
 import { Contact } from "@/components/sections/contact";
 import { Experience } from "@/components/sections/experience";
@@ -13,18 +12,6 @@ export const revalidate = 604800; // 1 week in seconds
 
 const byOrder = <T extends { order?: number | null }>(docs: T[]) =>
   [...docs].sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));
-
-export async function generateMetadata(_props: object, parent: ResolvingMetadata): Promise<Metadata> {
-  const { portraitCartoon } = await payload.findGlobal({ slug: "home" });
-  const image = typeof portraitCartoon === "object" ? portraitCartoon : null;
-  if (!image?.url) return {};
-  const { openGraph, twitter } = await parent;
-  const images = [{ url: image.url, alt: "Cartoon portrait of Rukon" }];
-  return {
-    openGraph: { ...openGraph, images },
-    twitter: { ...twitter, card: "summary_large_image", images },
-  } as Metadata;
-}
 
 export default async function Page() {
   const [home, projects, experiences, educations, skills] = await Promise.all([
