@@ -84,6 +84,12 @@ const projects = [
     image: "iqra.jpg",
     blurb: "Quran and Hadith with search in English and Bangla.",
   },
+  {
+    title: "Outlet Expense",
+    category: "Point of sale",
+    tileColor: "#d2ae88",
+    blurb: "Point of sale screens for sales and purchase billing, with invoices and PDF export.",
+  },
 ];
 
 const jobs = [
