@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 // Runs before first paint. Dark unless the visitor picked light. `js` turns on the hidden
 // starting states; it is dropped again if the reveal script never arrives.
-const boot = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem("rukon-look")}catch(e){}d.dataset.theme=t==="light"?"light":"dark";d.classList.add("js");setTimeout(function(){if(!window.__reveal)d.classList.remove("js")},4000)})()`;
+const boot = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem("rukon-look")}catch(e){}d.dataset.theme=t==="light"?"light":"dark";d.classList.add("js");function f(){if(window.__reveal)return;if(document.hidden)return setTimeout(f,4000);d.classList.remove("js")}setTimeout(f,4000)})()`;
 
 export default function RootLayout({
   children,

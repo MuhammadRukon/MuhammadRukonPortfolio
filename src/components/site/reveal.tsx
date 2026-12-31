@@ -7,9 +7,6 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /** Mounted once. Marks every [data-reveal] element with data-shown the first time it is seen. */
 export function Reveal() {
   useEffect(() => {
-    // Tells the inline script in the layout not to drop the hidden states.
-    (window as Window & { __reveal?: boolean }).__reveal = true;
-
     let io: IntersectionObserver | undefined;
     let mo: MutationObserver | undefined;
     let stopped = false;
@@ -34,14 +31,17 @@ export function Reveal() {
     Promise.race([document.fonts.ready, wait(1500)]).then(() => {
       if (stopped) return;
       io = new IntersectionObserver(
-        (entries) =>
+        (entries) => {
+          // Tells the inline script in the layout not to drop the hidden states.
+          (window as Window & { __reveal?: boolean }).__reveal = true;
           entries.forEach((entry) => {
             const { boundingClientRect: box, intersectionRect: seen } = entry;
             const visible =
               entry.isIntersecting && (entry.intersectionRatio >= 0.15 || seen.height > 80);
             const above = box.height + box.width > 0 && box.bottom <= 0;
             if (visible || above) show(entry.target);
-          }),
+          });
+        },
         { threshold: [0, 0.15] }
       );
       scan(document.body);

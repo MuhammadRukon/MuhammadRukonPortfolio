@@ -19,6 +19,7 @@ export function Menu({ links }: { links: { href: string; label: string }[] }) {
 
   const open = () => {
     const dialog = ref.current!;
+    clearTimeout(timer.current);
     dialog.showModal();
     void dialog.offsetWidth; // commit the closed state so the entrance can transition from it
     dialog.dataset.open = "";
@@ -52,7 +53,10 @@ export function Menu({ links }: { links: { href: string; label: string }[] }) {
           close();
         }}
         // the browser may close on a second Escape without asking
-        onClose={() => delete ref.current!.dataset.open}
+        onClose={() => {
+          clearTimeout(timer.current);
+          delete ref.current!.dataset.open;
+        }}
         onTransitionEnd={(event) => {
           const dialog = ref.current!;
           if (event.target === dialog && !("open" in dialog.dataset) && dialog.open) finish();
