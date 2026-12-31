@@ -44,7 +44,11 @@ export function Work({ projects }: { projects: Project[] }) {
             const image = typeof project.image === "object" ? project.image : null;
             const tile = project.tileColor?.trim() || "#e3c7a6";
             return (
-              <li key={project.id} className={styles[`p${slot}`]} data-reveal="grow-scroll">
+              <li
+                key={project.id}
+                className={styles[`p${slot}`]}
+                data-reveal="grow-scroll"
+              >
                 <a className={styles.card} href={project.link} data-card="">
                   <span
                     className={styles.pic}

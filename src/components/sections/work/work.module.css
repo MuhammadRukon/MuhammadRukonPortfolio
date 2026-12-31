@@ -23,7 +23,9 @@
   max-width: none;
   height: auto;
   box-shadow: 0 18px 50px #0005;
-  transition: transform 0.6s var(--ease), opacity 0.6s var(--ease);
+  transition:
+    transform 0.6s var(--ease),
+    opacity 0.6s var(--ease);
 }
 :global(html.motion) .pic img:not([data-loaded]),
 .pic img[data-wait]:not([data-loaded]) {
@@ -140,7 +142,9 @@
   color: #fff;
   opacity: 0;
   scale: 0;
-  transition: opacity 0.3s var(--ease), scale 0.3s var(--ease);
+  transition:
+    opacity 0.3s var(--ease),
+    scale 0.3s var(--ease);
 }
 .badge svg {
   width: 18px;

@@ -23,7 +23,9 @@ export function Experience({
         <SectionHeading chip="Experience" title="Career" muted="journey" />
         {experiences.map((job, i) => {
           const highlights = filled(job.highlights);
-          const points = highlights.length ? highlights : filled(job.responsibilities).slice(0, 3);
+          const points = highlights.length
+            ? highlights
+            : filled(job.responsibilities).slice(0, 3);
           return (
             <div key={job.id}>
               <div data-reveal="rule" className={styles.rule} style={order(i)} />
