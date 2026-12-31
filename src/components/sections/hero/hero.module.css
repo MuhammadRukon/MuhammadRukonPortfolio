@@ -310,7 +310,7 @@
 }
 
 /*
- * Load timeline, counted from data-shown on .grid and .stage:
+ * Load timeline, counted from data-shown on .grid (--wait keeps .stage on the same clock):
  * 0s lines, .5s name, .75s tagline by line, .8s ghost word, 1.05s portrait and cards.
  */
 .grid i {
@@ -333,7 +333,7 @@
 .me,
 .polar,
 .talk {
-  transition: opacity 0.65s var(--ease) 1.05s, transform 0.65s var(--ease) 1.05s;
+  transition: opacity 0.65s var(--ease) var(--wait, 1.05s), transform 0.65s var(--ease) var(--wait, 1.05s);
 }
 /* a picture that is late even for that fades in by itself */
 .face,
