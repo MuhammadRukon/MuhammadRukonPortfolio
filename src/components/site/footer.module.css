@@ -3,9 +3,14 @@
 }
 .foot {
   display: grid;
-  grid-template-columns: auto auto 1fr;
+  grid-template-columns: auto 1fr;
   gap: 30px 70px;
   align-items: end;
+}
+.lists {
+  display: flex;
+  align-items: start;
+  gap: 70px;
 }
 .foot small {
   display: block;
@@ -39,7 +44,12 @@
 }
 @media (max-width: 700px) {
   .foot {
+    grid-template-columns: 1fr;
+  }
+  .lists {
+    display: grid;
     grid-template-columns: 1fr 1fr;
+    gap: 30px;
   }
   .foot strong {
     grid-column: 1 / -1;

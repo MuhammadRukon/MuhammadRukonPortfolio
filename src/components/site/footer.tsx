@@ -30,35 +30,38 @@ export function Footer({ home }: { home: Home }) {
   return (
     <footer className={styles.footer}>
       <div className={`w ${styles.foot}`}>
-        <nav aria-label="Pages" data-reveal="fade">
-          <small>Pages</small>
-          <ul>
-            <li>
-              <a href="#home">Home</a>
-            </li>
-            <li>
-              <a href="#about">About</a>
-            </li>
-            <li>
-              <a href="#work">Work</a>
-            </li>
-            <li>
-              <a href="#experience">Experience</a>
-            </li>
-          </ul>
-        </nav>
-        {links.length > 0 && (
-          <nav aria-label="Profiles" data-reveal="fade" style={order(1)}>
-            <small>Profiles</small>
+        {/* bottom aligned as one block, so the two lists share a top line */}
+        <div className={styles.lists}>
+          <nav aria-label="Pages" data-reveal="fade">
+            <small>Pages</small>
             <ul>
-              {links.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href}>{link.label}</a>
-                </li>
-              ))}
+              <li>
+                <a href="#home">Home</a>
+              </li>
+              <li>
+                <a href="#about">About</a>
+              </li>
+              <li>
+                <a href="#work">Work</a>
+              </li>
+              <li>
+                <a href="#experience">Experience</a>
+              </li>
             </ul>
           </nav>
-        )}
+          {links.length > 0 && (
+            <nav aria-label="Profiles" data-reveal="fade" style={order(1)}>
+              <small>Profiles</small>
+              <ul>
+                {links.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </div>
         <strong aria-hidden="true" data-reveal="fade" style={order(2)}>
           Rukon
         </strong>
