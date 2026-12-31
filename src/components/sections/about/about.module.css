@@ -1,21 +1,72 @@
+.about {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 56px 60px;
+  align-items: start;
+}
+/* pinned, so a missing piece does not move the others */
+.intro {
+  grid-area: 1 / 1;
+}
 .title {
   margin-top: 20px;
 }
 .text {
-  max-width: 30em;
-  margin-top: 32px;
+  grid-area: 1 / 2;
+  align-self: end;
   font-size: 20px;
   font-weight: 500;
   line-height: 1.4;
 }
+.skills {
+  grid-area: 2 / 1;
+  align-self: stretch;
+  display: grid;
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 17px 0 16px;
+}
+.row:last-child {
+  padding-bottom: 17px;
+}
+.row dt {
+  font-weight: 600;
+}
+.row dd {
+  color: var(--mid);
+  line-height: 1.45;
+}
+.cell {
+  display: block;
+}
+.line {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+}
+.end {
+  top: auto;
+  bottom: 0;
+}
 .stats {
-  display: flex;
-  flex-wrap: wrap;
+  grid-area: 2 / 2;
+  align-self: stretch;
+  display: grid;
   gap: 12px;
-  margin-top: 40px;
 }
 .stat {
-  min-width: 200px;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 20px;
+  align-items: center;
   padding: 24px;
   background: var(--card);
 }
@@ -24,7 +75,40 @@
   font-weight: 700;
   letter-spacing: -0.06em;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 .stat p {
   color: var(--mid);
+  line-height: 1.4;
+}
+.stat b {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 1000px) {
+  .about {
+    grid-template-columns: 1fr;
+  }
+  .intro,
+  .text,
+  .skills,
+  .stats {
+    grid-area: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .stat {
+    grid-template-columns: 112px 1fr;
+    padding: 18px;
+  }
+  .stat strong {
+    font-size: 40px;
+  }
 }
