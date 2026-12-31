@@ -20,6 +20,14 @@ export const Messages: CollectionConfig = {
     { name: "email", type: "text", required: true },
     { name: "message", type: "textarea", required: true },
     { name: "emailed", type: "checkbox", defaultValue: false, index: true },
+    // Holds one of the day's email slots; `emailed` says whether EmailJS accepted the message.
+    {
+      name: "emailClaimed",
+      type: "checkbox",
+      defaultValue: false,
+      index: true,
+      admin: { hidden: true },
+    },
     {
       name: "senderHash",
       type: "text",

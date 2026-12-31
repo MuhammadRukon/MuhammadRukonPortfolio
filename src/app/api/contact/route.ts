@@ -1,7 +1,11 @@
 import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
 import type { Where } from "payload";
 import { validate, type Fields } from "@/components/sections/contact/validate";
 import { payload } from "@/lib/payload";
+
+// Room for a slow database plus the 8 s email timeout.
+export const maxDuration = 30;
 
 // 5000 characters of Bangla are about 15 KB, more when a client escapes them as \uXXXX.
 const MAX_BODY = 32 * 1024;
@@ -37,19 +41,42 @@ async function readBody(request: Request): Promise<string | null> {
   }
 }
 
+/** IPv4 as it is; IPv6 cut to its /64, since one visitor can use any address inside it. */
+function network(address: string): string | undefined {
+  const ip = address.split("%")[0]; // zone id
+  const family = isIP(ip);
+  if (family !== 6) return family === 4 ? ip : undefined;
+
+  // URL writes any IPv6 spelling, dotted tails included, as hex groups with at most one "::".
+  const [head, tail] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split("::");
+  const groups = head ? head.split(":") : [];
+  if (tail !== undefined) {
+    const rest = tail ? tail.split(":") : [];
+    groups.push(...Array<string>(8 - groups.length - rest.length).fill("0"), ...rest);
+  }
+  if (groups.slice(0, 6).join(":") === "0:0:0:0:0:ffff") {
+    const [high, low] = groups.slice(6).map((group) => parseInt(group, 16));
+    return [high >> 8, high & 255, low >> 8, low & 255].join(".");
+  }
+  return `${groups.slice(0, 4).join(":")}::/64`;
+}
+
 // Vercel overwrites x-forwarded-for, so it can be trusted there and nowhere else.
 // shortcut: elsewhere (or with Vercel's system variables switched off) every visitor shares one
 // bucket; read the proxy's own header if the site moves off Vercel.
 function senderHash(request: Request) {
   const ip = process.env.VERCEL
-    ? request.headers.get("x-forwarded-for")?.split(",")[0].trim()
+    ? network(request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "")
     : undefined;
   return createHmac("sha256", payload.secret)
     .update(`contact:${ip || "shared"}`)
     .digest("hex");
 }
 
-async function sendEmail({ name, email, message }: Fields): Promise<boolean> {
+/** "refused" means it certainly did not go; "unknown" means it may have. */
+type Outcome = "sent" | "refused" | "unknown";
+
+async function sendEmail({ name, email, message }: Fields): Promise<Outcome> {
   const {
     EMAILJS_SERVICE_ID,
     EMAILJS_TEMPLATE_ID,
@@ -63,7 +90,7 @@ async function sendEmail({ name, email, message }: Fields): Promise<boolean> {
     !EMAILJS_PRIVATE_KEY
   ) {
     console.error("contact: email not sent (EMAILJS settings missing)");
-    return false;
+    return "refused";
   }
   try {
     const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
@@ -96,30 +123,37 @@ async function sendEmail({ name, email, message }: Fields): Promise<boolean> {
     });
     // Status only: the response text could repeat what was sent.
     if (!response.ok) console.error(`contact: email not sent (HTTP ${response.status})`);
-    return response.ok;
+    if (response.ok) return "sent";
+    return response.status < 500 ? "refused" : "unknown";
   } catch (error) {
     console.error(
       `contact: email not sent (${error instanceof Error ? error.name : "error"})`
     );
-    return false;
+    return "unknown";
   }
 }
 
-/** Claims one of the day's email slots before sending, so parallel requests cannot overshoot. */
+/**
+ * Claims one of the day's email slots before sending, so parallel requests cannot overshoot.
+ * `emailed` is written only after EmailJS says yes, so a step that dies leaves it false.
+ */
 async function emailWithinCap(id: string, data: Fields) {
-  const mark = (emailed: boolean) =>
-    payload.update({ collection: "messages", id, data: { emailed } });
+  const mark = (fields: { emailClaimed?: boolean; emailed?: boolean }) =>
+    payload.update({ collection: "messages", id, data: fields });
 
-  await mark(true);
+  await mark({ emailClaimed: true });
   const used = await count({
-    and: [{ emailed: { equals: true } }, since(24 * 60 * 60 * 1000)],
+    and: [{ emailClaimed: { equals: true } }, since(24 * 60 * 60 * 1000)],
   });
   if (used > EMAILS_PER_DAY) {
     console.warn("contact: daily email limit reached, message saved only");
-    await mark(false);
-  } else if (!(await sendEmail(data))) {
-    await mark(false);
+    await mark({ emailClaimed: false });
+    return;
   }
+  const outcome = await sendEmail(data);
+  if (outcome === "sent") await mark({ emailed: true });
+  // An unknown outcome keeps its slot: EmailJS may have counted it.
+  else if (outcome === "refused") await mark({ emailClaimed: false });
 }
 
 export async function POST(request: Request) {
@@ -151,7 +185,12 @@ export async function POST(request: Request) {
 
     const doc = await payload.create({
       collection: "messages",
-      data: { ...data, emailed: false, senderHash: senderHash(request) },
+      data: {
+        ...data,
+        emailed: false,
+        emailClaimed: false,
+        senderHash: senderHash(request),
+      },
     });
     id = doc.id;
 
