@@ -2,11 +2,68 @@
   height: 1px;
   background: #333;
 }
-.row {
+.job {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 2.6fr;
+  gap: 24px;
   padding: 40px 0;
+}
+.job h3 {
   font-size: clamp(28px, 3vw, 44px);
   font-weight: 700;
-  letter-spacing: -0.05em;
   line-height: 1;
+  letter-spacing: -0.05em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.date,
+.place {
+  color: #b5b5b5;
+}
+.place {
+  margin-top: 10px;
+}
+.job li {
+  position: relative;
+  padding: 0 0 14px 24px;
+  color: #d8d8d8;
+}
+.job li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 8px;
+  height: 8px;
+  background: var(--o);
+}
+.schools {
+  display: grid;
+  gap: 16px;
+  padding-top: 32px;
+}
+.edu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 40px;
+  color: #b5b5b5;
+}
+.edu b {
+  color: #fff;
+  font-weight: 600;
+}
+
+@media (max-width: 1000px) {
+  .job {
+    grid-template-columns: 1fr 2fr;
+  }
+  .date {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+@media (max-width: 700px) {
+  .job {
+    grid-template-columns: 1fr;
+  }
 }
