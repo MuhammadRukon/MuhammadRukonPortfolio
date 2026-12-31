@@ -1,10 +1,15 @@
 import { CollectionConfig } from "payload";
 import { SkillType } from "@/enums";
+import { revalidateHome } from "@/hooks/revalidate";
 
 export const Skills: CollectionConfig = {
   slug: "skills",
   admin: {
     useAsTitle: "name",
+  },
+  hooks: {
+    afterChange: [revalidateHome],
+    afterDelete: [revalidateHome],
   },
   fields: [
     {

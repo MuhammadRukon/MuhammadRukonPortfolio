@@ -1,9 +1,14 @@
 import { CollectionConfig } from "payload";
+import { revalidateHome } from "@/hooks/revalidate";
 
 export const Experience: CollectionConfig = {
   slug: "experience",
   admin: {
     useAsTitle: "title",
+  },
+  hooks: {
+    afterChange: [revalidateHome],
+    afterDelete: [revalidateHome],
   },
   fields: [
     { name: "title", type: "text", required: true },
@@ -16,5 +21,13 @@ export const Experience: CollectionConfig = {
       required: true,
       fields: [{ name: "point", type: "text" }],
     },
+    { name: "company", type: "text" },
+    {
+      name: "highlights",
+      type: "array",
+      admin: { description: "Short bullets" },
+      fields: [{ name: "point", type: "text" }],
+    },
+    { name: "order", type: "number" },
   ],
 };

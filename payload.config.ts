@@ -17,6 +17,7 @@ import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { Media } from "@/collections/Media";
 import { Experience } from "@/collections/Experience";
 import { Projects } from "@/collections/Projects";
+import { Videos } from "@/collections/Videos";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -36,10 +37,19 @@ export default buildConfig({
       },
       token: process.env.BLOB_READ_WRITE_TOKEN,
     }),
+    // Separate instance: videos go straight from the browser to Blob (past Vercel's body limit)
+    // and are served from the Blob address so seeking works. Images stay same-origin.
+    vercelBlobStorage({
+      collections: {
+        videos: { disablePayloadAccessControl: true },
+      },
+      clientUploads: true,
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+    }),
   ],
 
   // Define and configure your collections in this array
-  collections: [Users, Skills, Education, Blogs, Media, Experience, Projects],
+  collections: [Users, Skills, Education, Blogs, Media, Videos, Experience, Projects],
 
   //Define and configure globals (single documents)
   globals: [Navigation, Home],
