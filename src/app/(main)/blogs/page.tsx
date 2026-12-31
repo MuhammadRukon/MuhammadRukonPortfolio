@@ -10,7 +10,6 @@ export default async function Blogs() {
       title: true,
       description: true,
       slug: true,
-      author: true,
     },
   });
   return (
@@ -24,7 +23,6 @@ export default async function Blogs() {
           >
             <h2 className="group-hover:underline">{blog.title}</h2>
             <p>{blog.description}</p>
-            {typeof blog.author === "object" ? <p>{blog.author.email}</p> : null}
           </Link>
         ))}
       </div>
