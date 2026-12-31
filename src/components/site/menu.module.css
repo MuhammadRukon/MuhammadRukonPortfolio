@@ -1,0 +1,152 @@
+.burger,
+.x {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+}
+.burger i,
+.x i {
+  position: absolute;
+  top: 23px;
+  left: 50%;
+  width: 28px;
+  height: 2px;
+  margin-left: -14px;
+  background: #fff;
+  transition: transform 0.35s var(--ease), width 0.2s;
+}
+.burger i:first-child,
+.x i:first-child {
+  transform: translateY(-4.5px);
+}
+.burger i:last-child,
+.x i:last-child {
+  transform: translateY(4.5px);
+}
+.burger:hover i:last-child {
+  width: 18px;
+}
+.menu[data-open] .x i:first-child {
+  transform: rotate(45deg);
+}
+.menu[data-open] .x i:last-child {
+  transform: rotate(-45deg);
+}
+
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #0a0a0af2;
+  color: #fff;
+  clip-path: inset(0 0 100% 0);
+  /* leaving: wait for the links to fade first */
+  transition: clip-path 0.35s var(--ease) 0.2s;
+}
+.menu[data-open] {
+  clip-path: inset(0);
+  transition-delay: 0s;
+}
+.menu::backdrop {
+  background: transparent;
+}
+.menu :focus-visible {
+  outline-color: #fff;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  margin-bottom: 5vh;
+  font-size: 20px;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 50px;
+  padding-bottom: 40px;
+}
+.item {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+  transition-delay: calc((5 - var(--i)) * 50ms);
+}
+.menu[data-open] .item {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.45s;
+  transition-delay: calc(0.2s + var(--i) * 50ms);
+}
+.big a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(42px, 6.5vw, 84px);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.18;
+  text-transform: uppercase;
+}
+.big a::after {
+  content: "+";
+  content: "+" / "";
+  font-size: 0.6em;
+  font-weight: 300;
+}
+.big a:hover,
+.side a:hover {
+  color: var(--o);
+}
+.side small {
+  color: #aaa;
+  font-size: 15px;
+}
+.side p {
+  margin: 4px 0 26px;
+  font-size: 21px;
+  font-weight: 600;
+}
+.side li a {
+  display: block;
+  padding: 8px 0;
+  font-size: 21px;
+  font-weight: 600;
+}
+@media (max-width: 700px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu[data-open] {
+    clip-path: none;
+    transition: opacity 0.2s linear;
+  }
+  .menu {
+    opacity: 0;
+  }
+  .menu[data-open] {
+    opacity: 1;
+  }
+  .item,
+  .menu[data-open] .item {
+    transform: none;
+    transition: opacity 0.2s linear;
+  }
+  .burger i,
+  .x i {
+    transition: none;
+  }
+}

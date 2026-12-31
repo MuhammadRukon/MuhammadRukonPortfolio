@@ -1,17 +1,25 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Host_Grotesk } from "next/font/google";
+import { Reveal } from "@/components/site/reveal";
 import "./globals.css";
-import { Docker } from "@/components/docker/docker";
-import { ModalProvider } from "@/components/modal/ModalProvider";
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-});
+
+const font = Host_Grotesk({ subsets: ["latin"] });
+
+const title = "Muhammad Sheikh Rukon, software engineer";
+const description =
+  "I build production web apps that thousands of brands and millions of players use";
 
 export const metadata: Metadata = {
-  title: "Rukon - SWE",
-  description: "A frontend focused software engineer's portfolio",
+  metadataBase: new URL("https://rukon-swe.vercel.app"),
+  title,
+  description,
+  openGraph: { title, description, type: "website", url: "/" },
+  twitter: { card: "summary_large_image", title, description },
 };
+
+// Runs before first paint. Dark unless the visitor picked light. `js` turns on the hidden
+// starting states; it is dropped again if the reveal script never arrives.
+const boot = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem("rukon-look")}catch(e){}d.dataset.theme=t==="light"?"light":"dark";d.classList.add("js");setTimeout(function(){if(!window.__reveal)d.classList.remove("js")},4000)})()`;
 
 export default function RootLayout({
   children,
@@ -19,12 +27,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${poppins.className} antialiased bg-black dark`}>
-        <ModalProvider>
-          {children}
-          <Docker />
-        </ModalProvider>
+    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
+      </head>
+      <body className={`${font.className} antialiased`}>
+        {children}
+        <Reveal />
       </body>
     </html>
   );

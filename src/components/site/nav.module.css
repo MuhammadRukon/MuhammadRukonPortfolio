@@ -1,0 +1,52 @@
+/* sits over the hero, so it is white in both themes */
+.bar {
+  position: absolute;
+  z-index: 6;
+  inset: 0 0 auto;
+  color: #fff;
+}
+.bar :focus-visible {
+  outline-color: #fff;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 16px;
+  min-height: 72px;
+  font-weight: 500;
+}
+.nav > a {
+  padding: 12px 0;
+  text-decoration: underline transparent;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.25s;
+}
+.nav > a:hover {
+  text-decoration-color: currentColor;
+}
+.nav .brand {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mode {
+  height: 44px;
+  min-width: 56px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+:global(html:not(.js)) .tools {
+  display: none;
+}
+@media (max-width: 1000px) {
+  :global(html.js) .nav > a:not(:first-child) {
+    display: none;
+  }
+}
