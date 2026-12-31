@@ -128,6 +128,14 @@ const portraits = {
   portraitPhoto: { file: "me.webp", alt: "Photo of Rukon" },
 };
 
+// Fields Payload re-validates on update; a record lacking one cannot be saved.
+const required: Record<string, string[]> = {
+  project: ["title", "subtitle", "link", "description"],
+  experience: ["title", "duration", "location", "responsibilities"],
+  education: ["title", "subtitle", "description"],
+  home: ["title", "designations"],
+};
+
 // `false` and `0` are deliberate values, so they count as filled.
 const isEmpty = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length);
 
@@ -141,6 +149,9 @@ async function main() {
   const db = parseDatabase(process.env.DATABASE_URI ?? "");
   if (!db) throw new Error("DATABASE_URI is missing or cannot be parsed.");
   console.log(`Database: ${db.name}\nHost: ${db.host}\nMode: ${write ? "WRITE" : "dry run"}`);
+  if (process.env.PAYLOAD_DROP_DATABASE !== undefined) {
+    throw new Error("PAYLOAD_DROP_DATABASE is set. Unset it: it makes Payload erase the database.");
+  }
 
   if (unknown.length) throw new Error(`Unknown argument: ${unknown.join(" ")}`);
   if (localFiles && !db.local) throw new Error("--local-files only works with a localhost database.");
@@ -156,34 +167,80 @@ async function main() {
   Object.assign(process.env, { NODE_ENV: "production" });
 
   const { getPayload } = await import("payload");
+  const { default: sharp } = await import("sharp");
   const { default: config } = await import("../payload.config");
-  const payload = await getPayload({ config });
+  const resolved = await config;
+  if (!write) {
+    // Connecting would otherwise create missing collections and indexes.
+    const { init } = resolved.db;
+    resolved.db = {
+      ...resolved.db,
+      init: (args) =>
+        Object.assign(init(args), {
+          connectOptions: { autoIndex: false, autoCreate: false },
+          ensureIndexes: false,
+        }),
+    };
+  }
+  const payload = await getPayload({ config: resolved });
+  const runId = Date.now().toString(36);
 
   let changes = 0;
   const unmatched: string[] = [];
-  const plan = (what: string, data: object) => {
-    changes += 1;
+  const failures: string[] = [];
+  const fail = (what: string, error: unknown) => {
+    const reason = error instanceof Error ? error.message : String(error);
+    failures.push(`${what}: ${reason}`);
+    console.log(`FAILED ${what}: ${reason}`);
+  };
+  // Reports one write and runs it; a failure is recorded and the run carries on.
+  const apply = async (what: string, data: object, run: () => Promise<unknown>) => {
     console.log(`${write ? "writing" : "would write"} ${what}: ${JSON.stringify(data)}`);
+    try {
+      if (write) await run();
+      changes += 1;
+    } catch (error) {
+      fail(what, error);
+    }
+  };
+  const check = (kind: string, what: string, doc: object) => {
+    const lacking = required[kind].filter((key) => isEmpty((doc as Record<string, unknown>)[key]));
+    if (!write && lacking.length) fail(what, `would be rejected, missing ${lacking.join(", ")}`);
+  };
+
+  // Matched by alt and filename stem: the suffix differs per run, and Payload may add its own.
+  const findMedia = async (file: string, alt: string) => {
+    const { name, ext } = path.parse(file);
+    const pattern = new RegExp(`^redesign-${name}(-[a-z0-9]+)*\\${ext}$`);
+    const { docs } = await payload.find({
+      collection: "media",
+      where: { alt: { equals: alt } },
+      depth: 0,
+      pagination: false,
+    });
+    return docs.find((d) => pattern.test(d.filename ?? ""));
   };
 
   const media = async (file: string, alt: string) => {
-    const name = `redesign-${file}`;
-    const found = await payload.find({
-      collection: "media",
-      where: { filename: { equals: name }, alt: { equals: alt } },
-      limit: 1,
-    });
-    if (found.docs[0]) return found.docs[0].id;
+    const found = await findMedia(file, alt);
+    if (found) return found.id;
     const data = await readFile(path.join(IMAGES, file));
-    plan(`media ${name}`, { alt });
-    if (!write) return `<${name}>`;
-    const mimetype = file.endsWith(".webp") ? "image/webp" : "image/jpeg";
-    const created = await payload.create({
-      collection: "media",
-      data: { alt },
-      file: { name, data, mimetype, size: data.length },
-    });
-    return created.id;
+    // Unique per run: an earlier half-finished upload must not block this one (Blob never overwrites).
+    const parsed = path.parse(file);
+    const name = `redesign-${parsed.name}-${runId}${parsed.ext}`;
+    let id: string | number = `<${name}>`;
+    console.log(`${write ? "writing" : "would write"} media ${name}: ${JSON.stringify({ alt })}`);
+    if (write) {
+      const mimetype = parsed.ext === ".webp" ? "image/webp" : "image/jpeg";
+      const created = await payload.create({
+        collection: "media",
+        data: { alt },
+        file: { name, data, mimetype, size: data.length },
+      });
+      id = created.id;
+    }
+    changes += 1;
+    return id;
   };
 
   // The fields of `wanted` that `doc` has not filled yet; upload fields are uploaded on demand.
@@ -191,7 +248,11 @@ async function main() {
     const data: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(wanted)) {
       if (!isEmpty((doc as Record<string, unknown>)[key])) continue;
-      data[key] = typeof value === "function" ? await value() : value;
+      try {
+        data[key] = typeof value === "function" ? await value() : value;
+      } catch (error) {
+        fail(`media for ${key}`, error);
+      }
     }
     return data;
   };
@@ -204,7 +265,8 @@ async function main() {
     const { docs } = await payload.find({ collection, locale: "en", depth: 0, pagination: false });
     const matched = new Set<unknown>();
     for (const { title, ...fields } of wanted) {
-      const matches = docs.filter((d) => d.title.trim() === title);
+      // A localized title can be absent in English.
+      const matches = docs.filter((d) => d.title?.trim() === title);
       matches.forEach((d) => matched.add(d.id));
       if (matches.length !== 1) {
         unmatched.push(`${collection} "${title}": ${matches.length} records`);
@@ -212,12 +274,16 @@ async function main() {
       }
       const data = await missing(matches[0], fields);
       if (!Object.keys(data).length) continue;
-      plan(`${collection} "${title}"`, data);
-      if (write) await payload.update({ collection, id: matches[0].id, locale: "en", depth: 0, data });
+      const what = `${collection} "${title}"`;
+      check(collection, what, matches[0]);
+      await apply(what, data, () =>
+        payload.update({ collection, id: matches[0].id, locale: "en", depth: 0, data })
+      );
     }
     if (!listExtras) return;
     for (const d of docs) {
-      if (!matched.has(d.id)) unmatched.push(`${collection} "${d.title}": in the database, not in the concept`);
+      const label = d.title ? `"${d.title}"` : `${d.id} (no English title)`;
+      if (!matched.has(d.id)) unmatched.push(`${collection} ${label}: in the database, not in the concept`);
     }
   };
 
@@ -240,8 +306,11 @@ async function main() {
   if (!tecnologia.docs.length) unmatched.push('project "Tecnologia" (to hide): 0 records');
   for (const d of tecnologia.docs) {
     if (d.hidden) continue;
-    plan(`project "${d.title}"`, { hidden: true });
-    if (write) await payload.update({ collection: "project", id: d.id, depth: 0, data: { hidden: true } });
+    const what = `project "${d.title}"`;
+    check("project", what, d);
+    await apply(what, { hidden: true }, () =>
+      payload.update({ collection: "project", id: d.id, depth: 0, data: { hidden: true } })
+    );
   }
 
   await fill(
@@ -269,24 +338,49 @@ async function main() {
   );
 
   const current = await payload.findGlobal({ slug: "home", depth: 0 });
-  const data = await missing(current, {
-    ...home,
-    ...Object.fromEntries(
+
+  // The same 1% rule as the Home hook, checked before anything is saved.
+  if (!write) {
+    try {
+      const [cartoon, photo] = await Promise.all(
+        Object.entries(portraits).map(async ([key, p]) => {
+          const id = current[key as keyof typeof portraits];
+          const stored = id
+            ? await payload.findByID({ collection: "media", id: id as string, depth: 0 })
+            : await findMedia(p.file, p.alt);
+          const size = stored ?? (await sharp(path.join(IMAGES, p.file)).metadata());
+          return (size.width ?? 0) / (size.height ?? 0);
+        })
+      );
+      if (Math.abs(cartoon / photo - 1) > 0.01) fail("home portraits", "shapes do not match");
+    } catch (error) {
+      fail("home portraits", error);
+    }
+  }
+
+  // Separate writes, so a rejected portrait does not take the text down with it.
+  const groups = {
+    "home text": home,
+    "home portraits": Object.fromEntries(
       Object.entries(portraits).map(([key, p]) => [key, () => media(p.file, p.alt)])
     ),
-  });
-  if (Object.keys(data).length) {
-    plan("home", data);
-    if (write) await payload.updateGlobal({ slug: "home", depth: 0, data });
+  };
+  for (const [what, wanted] of Object.entries(groups)) {
+    const data = await missing(current, wanted);
+    if (!Object.keys(data).length) continue;
+    check("home", what, current);
+    await apply(what, data, () => payload.updateGlobal({ slug: "home", depth: 0, data }));
   }
 
   console.log(`\nUnmatched:\n${unmatched.map((u) => `  ${u}`).join("\n") || "  none"}`);
+  console.log(`Failed:\n${failures.map((f) => `  ${f}`).join("\n") || "  none"}`);
   console.log(`${changes} ${write ? "changes written" : "changes planned"}`);
   await payload.db.destroy?.();
+  return failures.length ? 1 : 0;
 }
 
 main().then(
-  () => process.exit(0),
+  (code) => process.exit(code),
   (error) => {
     console.error(error instanceof Error ? error.message : error);
     process.exit(1);
