@@ -18,6 +18,9 @@ and its posts stay in Payload.
      used by the contact form on the server. Messages are saved in Payload first.
 3. Run `npm run dev`, or `npm run build && npm start` for production.
 
+On Vercel, keep "Automatically expose System Environment Variables" turned on. The contact
+form limit needs it to count each visitor separately.
+
 ## Scripts
 
 - `npm run dev`: development server
