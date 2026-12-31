@@ -45,6 +45,10 @@
     radial-gradient(80% 120% at 0 100%, #b98558, transparent),
     radial-gradient(70% 120% at 100% 0, #2b1b11, transparent), #4a2e1b;
 }
+/* the site's accent is too pale on white */
+.form :focus-visible {
+  outline-color: #87522f;
+}
 .form h3 {
   margin-bottom: 8px;
   text-align: center;
