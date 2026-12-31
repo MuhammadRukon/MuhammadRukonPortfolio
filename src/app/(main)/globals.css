@@ -50,6 +50,10 @@
     outline: 3px solid var(--o);
     outline-offset: 3px;
   }
+  /* a section the menu has moved focus to */
+  :is(header, section)[tabindex="-1"]:focus {
+    outline: none;
+  }
 }
 
 /* shared pieces */

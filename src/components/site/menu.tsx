@@ -16,13 +16,21 @@ const order = (i: number) => ({ "--i": i }) as CSSProperties;
 export function Menu({ links }: { links: { href: string; label: string }[] }) {
   const ref = useRef<HTMLDialogElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const target = useRef<string>(undefined); // the section a chosen link points to
 
   const open = () => {
     const dialog = ref.current!;
     clearTimeout(timer.current);
+    target.current = undefined;
     dialog.showModal();
     void dialog.offsetWidth; // commit the closed state so the entrance can transition from it
     dialog.dataset.open = "";
+  };
+
+  // Escape and the close button leave focus on the menu button; a link moves it to its section.
+  const dismiss = () => {
+    target.current = undefined;
+    close();
   };
 
   // The reverse animation runs first; the dialog closes when the panel has gone.
@@ -50,12 +58,18 @@ export function Menu({ links }: { links: { href: string; label: string }[] }) {
         aria-label="Menu"
         onCancel={(event) => {
           event.preventDefault();
-          close();
+          dismiss();
         }}
         // the browser may close on a second Escape without asking
         onClose={() => {
           clearTimeout(timer.current);
           delete ref.current!.dataset.open;
+          // after the browser has put focus back on the menu button
+          const section = target.current && document.getElementById(target.current);
+          if (section) {
+            section.tabIndex = -1;
+            section.focus({ preventScroll: true });
+          }
         }}
         onTransitionEnd={(event) => {
           const dialog = ref.current!;
@@ -65,7 +79,7 @@ export function Menu({ links }: { links: { href: string; label: string }[] }) {
         <div className="w">
           <header className={styles.header}>
             <b>Rukon</b>
-            <button type="button" className={styles.x} onClick={close} aria-label="Close menu">
+            <button type="button" className={styles.x} onClick={dismiss} aria-label="Close menu">
               <i />
               <i />
             </button>
@@ -74,7 +88,13 @@ export function Menu({ links }: { links: { href: string; label: string }[] }) {
             <nav aria-label="Menu" className={styles.big}>
               {sections.map(([href, label], i) => (
                 <div key={href} className={styles.item} style={order(i)}>
-                  <a href={href} onClick={close}>
+                  <a
+                    href={href}
+                    onClick={() => {
+                      target.current = href.slice(1);
+                      close();
+                    }}
+                  >
                     {label}
                   </a>
                 </div>
