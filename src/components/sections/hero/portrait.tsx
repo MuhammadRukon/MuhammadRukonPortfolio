@@ -73,12 +73,15 @@ export function Portrait({
   photo,
   width,
   height,
+  fallback,
 }: {
   className: string;
   cartoon: string;
   photo: string;
   width: number;
   height: number;
+  /** Takes over both faces if either of these two fails to load. */
+  fallback: { cartoon: string; photo: string; width: number; height: number };
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -86,21 +89,39 @@ export function Portrait({
     const face = ref.current!;
     const entrance = face.parentElement!;
     const hero = face.closest("header")!;
-    const ar = width / height;
+    let ar = width / height;
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     // Made here, not in JSX: a released context cannot be used again if the effect re-runs.
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
     const gl = canvas.getContext("webgl2", { premultipliedAlpha: true, alpha: true });
-    if (!gl) return;
-    face.append(canvas);
     const stop = new AbortController();
     const { signal } = stop;
 
-    const start = async () => {
-      const me = new window.Image();
-      me.src = photo;
-      const toon = face.querySelector("img")!;
+    // The faces stay hidden until both have loaded, so a swap to the bundled pair is never seen.
+    const toons = hero.querySelectorAll<HTMLImageElement>("img[data-cartoon]");
+    const toon = face.querySelector("img")!;
+    const me = new window.Image();
+    me.src = photo;
+    const both = () => Promise.all([toon.decode(), me.decode()]);
+    const pair = both().catch((error) => {
+      if (signal.aborted) throw error;
+      ar = fallback.width / fallback.height;
+      entrance.style.aspectRatio = `${fallback.width}/${fallback.height}`;
+      toons.forEach((img) => (img.src = fallback.cartoon));
+      me.src = fallback.photo;
+      return both();
+    });
+    // the entrance waits for this (see reveal.tsx)
+    const stage = face.closest<HTMLElement & { ready?: Promise<unknown> }>("[data-reveal]")!;
+    stage.ready = pair;
+    const loaded = () => {
+      if (signal.aborted) return;
+      toons.forEach((img) => img.parentElement!.setAttribute("data-loaded", ""));
+    };
+    pair.then(loaded, loaded);
+
+    const start = async (gl: WebGL2RenderingContext) => {
       // Building the program can stall a frame, so it waits until the portrait stands still.
       const settled = new Promise<void>((resolve) => {
         const check = () => {
@@ -109,7 +130,7 @@ export function Portrait({
         entrance.addEventListener("transitionend", check, { signal });
         check();
       });
-      await Promise.all([toon.decode(), me.decode(), settled]);
+      await Promise.all([pair, settled]);
       if (signal.aborted) return;
       const uniforms = prepare(gl, toon, me, ar);
       if (!uniforms) return;
@@ -233,22 +254,26 @@ export function Portrait({
         cancelAnimationFrame(raf);
       });
     };
-    // A picture that fails to load leaves the plain cartoon.
-    start().catch(() => {});
+    if (gl) {
+      face.append(canvas);
+      // If even the bundled pair fails, the plain picture stays.
+      start(gl).catch(() => {});
+    }
 
     return () => {
       stop.abort();
       face.removeAttribute("data-live");
       canvas.remove();
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [cartoon, photo, width, height]);
+  }, [cartoon, photo, width, height, fallback]);
 
   return (
     <div className={className} style={{ aspectRatio: `${width}/${height}` }}>
       <div ref={ref} className={styles.face}>
-        {/* shortcut: served at full size so the canvas shows the same pixels, resize uploads if they get heavy */}
+        {/* one fixed address, no srcset: the canvas must draw the same pixels as this picture */}
         <Image
+          data-cartoon=""
           src={cartoon}
           width={width}
           height={height}

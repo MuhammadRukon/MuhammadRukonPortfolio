@@ -1,13 +1,20 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import { preload } from "react-dom";
 import type { Home, Media, Project } from "@payload-types";
-import { LoadOrder } from "./load-order";
+import { Picture as LazyPicture } from "@/components/sections/work/picture";
 import { Portrait } from "./portrait";
 import styles from "./hero.module.css";
 
 const NAME = "Rukon";
 
 type Picture = { url: string; width: number; height: number };
+
+// Numbers the tagline's words by line, before first paint and again once the font is in.
+const numberLines = `(function(){var p=document.currentScript.previousElementSibling;function n(){var l=-1,t=-1;p.querySelectorAll("span").forEach(function(w){if(w.offsetTop!==t){l++;t=w.offsetTop}w.style.setProperty("--i",l)})}n();document.fonts.ready.then(n)})()`;
+
+/** Through the image optimizer: same origin, so WebGL may read it. */
+const optimized = (url: string) => `/_next/image?url=${encodeURIComponent(url)}&w=1200&q=90`;
 
 const picture = (media?: string | null | Media): Picture | null =>
   media && typeof media === "object" && media.url && media.width && media.height
@@ -24,16 +31,20 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
   // Used only as a pair: one new face over one old face would not line up.
   const { cartoon, photo } =
     uploaded.cartoon && uploaded.photo
-      ? { cartoon: uploaded.cartoon, photo: uploaded.photo }
+      ? {
+          cartoon: { ...uploaded.cartoon, url: optimized(uploaded.cartoon.url) },
+          photo: { ...uploaded.photo, url: optimized(uploaded.photo.url) },
+        }
       : approved;
+  preload(photo.url, { as: "image" });
   const card = projects.find((p) => p.featured) ?? projects.find((p) => picture(p.image));
   const cardImage = picture(card?.image);
 
   return (
     <header id="home" className={styles.hero}>
       <div className={`w ${styles.inner}`}>
-        {/* Starts the lines, name, tagline and ghost word; see the timeline in the CSS. */}
-        <div data-reveal="hero" className={styles.grid} aria-hidden="true">
+        {/* Lines, name, tagline and ghost word start on first paint; see the timeline in the CSS. */}
+        <div className={styles.grid} aria-hidden="true">
           {["0", "33.3%", "66.6%", "100%"].map((left) => (
             <i key={left} className={styles.v} style={{ left }} />
           ))}
@@ -49,14 +60,22 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
         </div>
         <div className={styles.fade} />
         {home.intro && (
-          <p className={styles.intro}>
-            {home.intro.split(/\s+/).flatMap((word, i) => [<span key={i}>{word}</span>, " "])}
-          </p>
+          <>
+            <p className={styles.intro}>
+              {home.intro.split(/\s+/).flatMap((word, i) => [
+                <span key={i} suppressHydrationWarning>
+                  {word}
+                </span>,
+                " ",
+              ])}
+            </p>
+            <script dangerouslySetInnerHTML={{ __html: numberLines }} />
+          </>
         )}
         <p className={styles.who}>Muhammad Sheikh</p>
         <h1 className={styles.name}>{NAME}</h1>
 
-        {/* Starts the portrait and both cards together, once their pictures are decoded. */}
+        {/* The portrait and both cards start together, once their pictures are decoded. */}
         <div data-reveal="hero" className={styles.stage}>
           <Portrait
             className={styles.me}
@@ -64,6 +83,12 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
             photo={photo.url}
             width={cartoon.width}
             height={cartoon.height}
+            fallback={{
+              cartoon: approved.cartoon.url,
+              photo: approved.photo.url,
+              width: approved.cartoon.width,
+              height: approved.cartoon.height,
+            }}
           />
           {card && (
             <a className={styles.polar} href="#work">
@@ -72,18 +97,24 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
                 style={{ "--c": card.tileColor || "var(--o)" } as CSSProperties}
               >
                 {cardImage ? (
-                  <Image
+                  // lazy, so a phone, where the polaroid is hidden, never fetches it
+                  <LazyPicture
                     src={cardImage.url}
                     width={cardImage.width}
                     height={cardImage.height}
                     sizes="400px"
-                    priority
                     alt={`${card.title} home page`}
                   />
                 ) : (
                   <span className={styles.figure}>
-                    <b>{card.figure}</b>
-                    {card.figureLabel}
+                    {card.figure ? (
+                      <>
+                        <b>{card.figure}</b>
+                        {card.figureLabel}
+                      </>
+                    ) : (
+                      <strong>{card.title}</strong>
+                    )}
                   </span>
                 )}
               </span>
@@ -102,6 +133,7 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
           <a className={styles.talk} href="#contact">
             <span className={styles.mini}>
               <Image
+                data-cartoon=""
                 src={cartoon.url}
                 width={cartoon.width}
                 height={cartoon.height}
@@ -129,7 +161,6 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
             </b>
           </a>
         </div>
-        <LoadOrder />
       </div>
     </header>
   );

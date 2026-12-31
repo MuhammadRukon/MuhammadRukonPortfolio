@@ -6,7 +6,7 @@ import styles from "./nav.module.css";
 export function Nav({ home }: { home: Home }) {
   return (
     <div className={styles.bar}>
-      <nav data-reveal="fade" className={`w ${styles.nav}`} aria-label="Main">
+      <nav className={`w ${styles.nav}`} aria-label="Main">
         <a href="#home" className={styles.brand}>
           Rukon
         </a>

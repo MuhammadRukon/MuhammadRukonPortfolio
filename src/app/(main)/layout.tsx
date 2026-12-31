@@ -3,7 +3,8 @@ import { Host_Grotesk } from "next/font/google";
 import { Reveal } from "@/components/site/reveal";
 import "./globals.css";
 
-const font = Host_Grotesk({ subsets: ["latin"] });
+// optional: never swapped in after text is already on screen
+const font = Host_Grotesk({ subsets: ["latin"], display: "optional" });
 
 const title = "Muhammad Sheikh Rukon, software engineer";
 const description =

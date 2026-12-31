@@ -13,10 +13,18 @@ export function Reveal() {
 
     const show = async (el: Element) => {
       io?.unobserve(el);
-      // Never let a picture pop in after its entrance has started.
+      // Never let a picture pop in after its entrance has started. Unrendered ones do not count.
       const images = el.matches("img") ? [el as HTMLImageElement] : [...el.querySelectorAll("img")];
-      if (images.length) {
-        await Promise.race([Promise.allSettled(images.map((img) => img.decode())), wait(3000)]);
+      const pending: unknown[] = images
+        .filter((img) => img.getClientRects().length)
+        .map((img) => img.decode());
+      pending.push((el as Element & { ready?: Promise<unknown> }).ready);
+      await Promise.race([Promise.allSettled(pending), wait(3000)]);
+      // The hero enters 1.05s after its lines began, however long its pictures took.
+      if (el.getAttribute("data-reveal") === "hero") {
+        const line = el.closest("header")?.querySelector("i")?.getAnimations()[0];
+        const left = line ? Math.max(0, 1050 - Number(line.currentTime)) : 0;
+        (el as HTMLElement).style.setProperty("--wait", `${left}ms`);
       }
       el.setAttribute("data-shown", "");
     };

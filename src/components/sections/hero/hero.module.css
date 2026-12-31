@@ -192,6 +192,14 @@
   font-size: 14px;
   line-height: 1.25;
 }
+.figure strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 24px;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+}
 .figure b {
   display: block;
   font-size: 48px;
@@ -310,25 +318,52 @@
 }
 
 /*
- * Load timeline, counted from data-shown on .grid (--wait keeps .stage on the same clock):
- * 0s lines, .5s name, .75s tagline by line, .8s ghost word, 1.05s portrait and cards.
+ * Load timeline, from first paint (no script needed):
+ * 0s lines, .5s name, .75s tagline by line, .8s ghost word; then 1.05s portrait and cards,
+ * which also wait for their pictures (data-shown on .stage, --wait keeps them on the same clock).
  */
-.grid i {
-  transition: transform 1s var(--ease);
+.grid .v {
+  animation: draw-v 1s var(--ease) backwards;
+}
+.grid .h {
+  animation: draw-h 1s var(--ease) backwards;
 }
 .grid u {
-  transition: opacity 0.6s var(--ease) 0.5s;
+  animation: appear 0.6s var(--ease) 0.5s backwards;
 }
 .name,
 .who {
-  transition: opacity 0.9s var(--ease) 0.5s, filter 0.9s var(--ease) 0.5s;
+  --blur: 18px;
+  animation: sharpen 0.9s var(--ease) 0.5s backwards;
 }
 .intro span {
-  --d: calc(0.75s + var(--i, 0) * 90ms);
-  transition: opacity 0.6s var(--ease) var(--d), filter 0.6s var(--ease) var(--d);
+  --blur: 10px;
+  animation: sharpen 0.6s var(--ease) calc(0.75s + var(--i, 0) * 90ms) backwards;
 }
 .ghost {
-  transition: opacity 0.9s var(--ease) 0.8s, transform 0.9s var(--ease) 0.8s;
+  animation: stretch 0.9s var(--ease) 0.8s backwards;
+}
+@keyframes draw-v {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes draw-h {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes sharpen {
+  from {
+    opacity: 0;
+    filter: blur(var(--blur));
+  }
+}
+@keyframes stretch {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
 }
 .me,
 .polar,
@@ -341,56 +376,28 @@
 .mini img {
   transition: opacity 0.6s var(--ease);
 }
-:global(html.motion) :is(.face:not([data-loaded]), .pic:not([data-loaded]) img, .mini:not([data-loaded]) img) {
+:global(html.motion) :is(.face:not([data-loaded]), .pic img:not([data-loaded]), .mini:not([data-loaded]) img),
+.pic img[data-wait]:not([data-loaded]) {
   opacity: 0;
-}
-:global(html.motion) .grid:not([data-shown]) .v {
-  transform: scaleY(0);
-}
-:global(html.motion) .grid:not([data-shown]) .h {
-  transform: scaleX(0);
-}
-:global(html.motion) .grid:not([data-shown]) u {
-  opacity: 0;
-}
-:global(html.motion) .grid:not([data-shown]) ~ :is(.name, .who) {
-  opacity: 0;
-  filter: blur(18px);
-}
-/* the paragraph too, or its bare spaces count as a layout shift when the font arrives */
-:global(html.motion) .grid:not([data-shown]) ~ .intro {
-  opacity: 0;
-}
-:global(html.motion) .grid:not([data-shown]) ~ .intro span {
-  opacity: 0;
-  filter: blur(10px);
-}
-:global(html.motion) .grid:not([data-shown]) ~ .ghost {
-  opacity: 0;
-  transform: scale(0.5);
 }
 :global(html.motion) .stage:not([data-shown]) :is(.me, .polar, .talk) {
   opacity: 0;
   transform: translateY(26px);
 }
+:global(html:not(.js)) .stage :is(.me, .polar, .talk) {
+  animation: appear 0.65s var(--ease) 1.05s backwards;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .hero::before {
-    animation: appear 0.2s linear both;
+  .hero::before,
+  .hero :is(.grid i, .grid u, .name, .who, .ghost, .intro span) {
+    animation: appear 0.2s linear backwards;
   }
-  .hero :is(.grid i, .grid u, .name, .who, .ghost, .intro span, .me, .polar, .talk, .face, .pic img, .mini img) {
+  :global(html:not(.js)) .hero .stage :is(.me, .polar, .talk) {
+    animation: appear 0.2s linear backwards;
+  }
+  .hero :is(.me, .polar, .talk, .face, .pic img, .mini img) {
     transition: opacity 0.2s linear;
-  }
-  :global(html.motion) .hero .grid:not([data-shown]) i {
-    transform: none;
-    opacity: 0;
-  }
-  :global(html.motion) .hero .grid:not([data-shown]) ~ :is(.name, .who, .ghost) {
-    filter: none;
-    transform: none;
-  }
-  :global(html.motion) .hero .grid:not([data-shown]) ~ .intro span {
-    filter: none;
   }
   :global(html.motion) .hero .stage:not([data-shown]) :is(.me, .polar, .talk) {
     transform: none;
