@@ -13,7 +13,8 @@ export function Picture(props: ImageProps) {
         if (img && !img.complete) img.dataset.wait = "";
       }}
       onLoad={(event) => {
-        event.currentTarget.dataset.loaded = "";
+        // next/image also calls this when decoding fails: keep that hidden, not a broken icon
+        if (event.currentTarget.naturalWidth) event.currentTarget.dataset.loaded = "";
       }}
     />
   );
