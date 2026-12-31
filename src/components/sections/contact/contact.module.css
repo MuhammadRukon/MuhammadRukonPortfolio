@@ -194,6 +194,10 @@
   background: #fff;
   color: #0a0a0a;
 }
+/* the accent square keeps its size when the label wraps */
+.reach :global(.go b) {
+  flex: none;
+}
 
 @media (max-width: 700px) {
   .reach {
@@ -208,15 +212,20 @@
   .send span {
     transition-duration: 0.2s;
   }
+  /* height and padding wait for the fade, so closing text is not clipped away at once */
   .slot {
     transition:
       opacity 0.2s linear,
-      visibility 0s 0.2s;
+      visibility 0s 0.2s,
+      grid-template-rows 0s 0.2s;
   }
   .slot[data-open] {
     transition: opacity 0.2s linear;
   }
   .slot p {
+    transition: padding 0s 0.2s;
+  }
+  .slot[data-open] p {
     transition: none;
   }
 }
