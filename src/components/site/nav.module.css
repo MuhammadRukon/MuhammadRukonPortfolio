@@ -1,4 +1,4 @@
-/* sits over the hero, so it is white in both themes */
+/* sits over the hero */
 .bar {
   position: absolute;
   z-index: 6;
@@ -21,9 +21,10 @@
   padding: 12px 0;
   text-decoration: underline transparent;
   text-underline-offset: 6px;
-  transition: text-decoration-color 0.25s;
+  transition: color 0.25s, text-decoration-color 0.25s;
 }
 .nav > a:hover {
+  color: #ffe0b8; /* light accent: still readable on the brown hero */
   text-decoration-color: currentColor;
 }
 .nav .brand {
@@ -33,14 +34,6 @@
 }
 .tools {
   display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.mode {
-  height: 44px;
-  min-width: 56px;
-  padding: 0 10px;
-  cursor: pointer;
 }
 :global(html:not(.js)) .tools {
   display: none;

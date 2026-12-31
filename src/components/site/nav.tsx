@@ -2,7 +2,6 @@ import type { Home } from "@payload-types";
 import { socialLinks } from "./footer";
 import { Menu } from "./menu";
 import styles from "./nav.module.css";
-import { ThemeToggle } from "./theme-toggle";
 
 export function Nav({ home }: { home: Home }) {
   return (
@@ -16,7 +15,6 @@ export function Nav({ home }: { home: Home }) {
         <a href="#experience">Experience</a>
         <a href="#contact">Contact</a>
         <div className={styles.tools}>
-          <ThemeToggle className={styles.mode} />
           <Menu links={socialLinks(home)} />
         </div>
       </nav>

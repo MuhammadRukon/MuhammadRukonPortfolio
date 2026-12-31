@@ -3,9 +3,6 @@
   min-height: 640px;
   max-height: 1000px;
   color: #fff;
-  background: linear-gradient(100deg, #5e3a22 0%, #7a4d30 38%, #96633e 100%);
-}
-:global(:root[data-theme="dark"]) .hero {
   background: radial-gradient(62% 74% at 50% 44%, #a5714a 0%, #7f5233 30%, #432a19 62%, #170f0a 88%, #0c0c0c 100%)
     #0c0c0c;
 }

@@ -10,7 +10,11 @@ export function CountUp({ value, suffix = "" }: { value: number; suffix?: string
   useEffect(() => {
     const el = ref.current!;
     const live = el.lastElementChild!;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Without `motion` the final value is already on screen: do not restart it from 0.
+    if (
+      !document.documentElement.classList.contains("motion") ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       el.dataset.ready = "";
       return;
     }

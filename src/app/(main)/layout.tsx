@@ -17,9 +17,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-// Runs before first paint. Dark unless the visitor picked light. `js` turns on the hidden
-// starting states; it is dropped again if the reveal script never arrives.
-const boot = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem("rukon-look")}catch(e){}d.dataset.theme=t==="light"?"light":"dark";d.classList.add("js");function f(){if(window.__reveal)return;if(document.hidden)return setTimeout(f,4000);d.classList.remove("js")}setTimeout(f,4000)})()`;
+// Runs before first paint. `js` stays for the life of the page; `motion` turns on the hidden
+// starting states and is dropped if the reveal script is late.
+const boot = `(function(){var d=document.documentElement;d.classList.add("js","motion");function f(){if(window.__reveal)return;if(document.hidden)return setTimeout(f,4000);d.classList.remove("motion")}setTimeout(f,4000)})()`;
 
 export default function RootLayout({
   children,
@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
