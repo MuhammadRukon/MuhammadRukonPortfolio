@@ -18,18 +18,30 @@ export function Badge() {
 
     const place = () => (badge.style.translate = `${x}px ${y}px`);
     const follow = (now: number) => {
+      // the pointer may have left the window mid-flight
+      if (!pointer) {
+        frame = 0;
+        return;
+      }
       const k = calm.matches ? 1 : 1 - Math.exp(-Math.max(0, now - last) / 80);
       last = now;
-      x += (pointer!.x - x) * k;
-      y += (pointer!.y - y) * k;
+      x += (pointer.x - x) * k;
+      y += (pointer.y - y) * k;
       place();
-      frame = Math.hypot(pointer!.x - x, pointer!.y - y) > 0.5 ? requestAnimationFrame(follow) : 0;
+      frame =
+        Math.hypot(pointer.x - x, pointer.y - y) > 0.5
+          ? requestAnimationFrame(follow)
+          : 0;
     };
 
     const update = (target: Element | null) => {
       const on = Boolean(target?.closest("[data-card]"));
-      // coming from hidden: start at the pointer instead of flying in from the last spot
-      if (on && !("on" in badge.dataset)) {
+      // fully hidden: start at the pointer. Still shrinking: carry on from there, never jump.
+      if (
+        on &&
+        !("on" in badge.dataset) &&
+        getComputedStyle(badge.firstElementChild!).opacity === "0"
+      ) {
         ({ x, y } = pointer!);
         place();
       }
@@ -78,7 +90,12 @@ export function Badge() {
     <span ref={ref} className={styles.badge} aria-hidden="true">
       <i>
         <svg viewBox="0 0 24 24">
-          <path d="M5 19 19 5M8 5h11v11" fill="none" stroke="currentColor" strokeWidth="2.4" />
+          <path
+            d="M5 19 19 5M8 5h11v11"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+          />
         </svg>
       </i>
     </span>
