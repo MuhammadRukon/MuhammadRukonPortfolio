@@ -44,7 +44,7 @@ export const Skills: CollectionConfig = {
       name: "icon",
       type: "text",
       admin: {
-        description: "This should match an icon from @tabler/icons-react",
+        description: "Not shown on the site.",
       },
     },
   ],

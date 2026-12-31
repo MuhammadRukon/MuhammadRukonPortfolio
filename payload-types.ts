@@ -166,7 +166,7 @@ export interface Skill {
   name: string;
   type: 'language' | 'frontend' | 'backend' | 'others';
   /**
-   * This should match an icon from @tabler/icons-react
+   * Not shown on the site.
    */
   icon?: string | null;
   updatedAt: string;
