@@ -101,11 +101,9 @@ export interface Config {
     defaultIDType: string;
   };
   globals: {
-    nav: Nav;
     home: Home;
   };
   globalsSelect: {
-    nav: NavSelect<false> | NavSelect<true>;
     home: HomeSelect<false> | HomeSelect<true>;
   };
   locale: 'en' | 'bn-BD';
@@ -659,21 +657,6 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "nav".
- */
-export interface Nav {
-  id: string;
-  items: {
-    title: string;
-    icon?: string | null;
-    href: string;
-    id?: string | null;
-  }[];
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
  */
 export interface Home {
@@ -716,23 +699,6 @@ export interface Home {
   videoGames?: (string | null) | Video;
   updatedAt?: string | null;
   createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "nav_select".
- */
-export interface NavSelect<T extends boolean = true> {
-  items?:
-    | T
-    | {
-        title?: T;
-        icon?: T;
-        href?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
