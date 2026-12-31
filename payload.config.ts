@@ -5,7 +5,6 @@ import { buildConfig } from "payload";
 import { Users } from "./src/collections/Users";
 import { Skills } from "./src/collections/Skills";
 import { Education } from "./src/collections/Education";
-import { Navigation } from "./src/globals/Navigation";
 import { Blogs } from "@/collections/Blogs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -53,7 +52,7 @@ export default buildConfig({
   collections: [Users, Skills, Education, Blogs, Media, Videos, Experience, Projects, Messages],
 
   //Define and configure globals (single documents)
-  globals: [Navigation, Home],
+  globals: [Home],
 
   admin: {
     user: "users",
