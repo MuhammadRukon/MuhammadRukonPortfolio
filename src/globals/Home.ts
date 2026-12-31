@@ -9,9 +9,18 @@ const checkPortraits: GlobalBeforeValidateHook = async ({ data, originalDoc, req
       const value = data?.[field] === undefined ? originalDoc?.[field] : data[field];
       const id = value?.id ?? value;
       if (!id) return null;
-      const media = await req.payload.findByID({ collection: "media", id, depth: 0, req });
-      return media.width && media.height ? { width: media.width, height: media.height } : null;
-    }),
+      // A deleted media record is left to the upload field's own validation.
+      const media = await req.payload.findByID({
+        collection: "media",
+        id,
+        depth: 0,
+        disableErrors: true,
+        req,
+      });
+      return media?.width && media.height
+        ? { width: media.width, height: media.height }
+        : null;
+    })
   );
   const [cartoon, photo] = sizes;
   if (!cartoon || !photo) return data;
@@ -21,7 +30,7 @@ const checkPortraits: GlobalBeforeValidateHook = async ({ data, originalDoc, req
       `Portrait shapes do not match: cartoon is ${cartoon.width}×${cartoon.height}, photo is ${photo.width}×${photo.height}.`,
       400,
       null,
-      true,
+      true
     );
   }
   return data;
