@@ -150,4 +150,13 @@
     transform: none;
     transition: opacity 0.2s linear;
   }
+  .player::backdrop {
+    transition: background-color 0.2s linear;
+  }
+  .screen video {
+    transition: opacity 0.2s linear, visibility 0.2s;
+  }
+  .screen p {
+    animation: appear 0.2s linear both;
+  }
 }
