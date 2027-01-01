@@ -102,7 +102,7 @@
 /* as wide as the page; the liquid runs through it under the cursor or a finger */
 .word {
   position: relative;
-  padding-block: clamp(32px, 2.8vw, 48px);
+  padding-block: clamp(32px, 2.8vw, 48px) var(--s-12);
   touch-action: pan-y pinch-zoom; /* sideways stirs, up and down still scrolls */
   cursor: default;
   user-select: none;
@@ -136,7 +136,7 @@
 }
 .last {
   position: relative;
-  padding: var(--s-16);
+  padding: 0 var(--s-16) var(--s-16);
   color: #fff;
   text-align: center;
 }
