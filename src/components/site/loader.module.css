@@ -4,6 +4,8 @@
  * until the page is ready. `out`: the name leaves. `lifting`: the columns lift.
  */
 .loader {
+  /* as in globals.css, but 100vw grows when the scrollbar comes back, and the lines would jump */
+  --gutter: clamp(48px, 0.12 * var(--full, 100vw), 300px);
   display: none;
   position: fixed;
   z-index: 40; /* above the header and both layers */

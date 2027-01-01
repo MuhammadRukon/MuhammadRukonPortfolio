@@ -31,7 +31,7 @@ function lift(){performance.mark("lift");c.remove("out");c.replace("loading","li
 w.__lifted=new Promise(function(r){up=r});
 w.__lift=function(){if(!c.contains("loading")||c.contains("out"))return;c.add("out");requestAnimationFrame(function(){requestAnimationFrame(function(){up();setTimeout(lift,matchMedia("(prefers-reduced-motion: reduce)").matches?0:200)})})};
 try{if(!sessionStorage.getItem("loaded"))c.add("loading","drawn")}catch(e){}
-var on=c.contains("loading");if(!on)up();if(location.hash=="#contact")c.add("to-contact");
+var on=c.contains("loading");if(!on)up();else d.documentElement.style.setProperty("--full",innerWidth+"px");if(location.hash=="#contact")c.add("to-contact");
 function f(){if(d.hidden&&(!w.__reveal||c.contains("loading")))return setTimeout(f,4000);if(c.contains("loading"))w.__lift();else late()}setTimeout(f,on?3600:4000)})()`;
 
 export default function RootLayout({
