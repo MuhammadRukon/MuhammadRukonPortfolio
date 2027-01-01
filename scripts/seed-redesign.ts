@@ -124,7 +124,7 @@ const home = {
     "I’m Muhammad Sheikh Rukon, a software engineer in Dhaka. I work across frontend and backend, and I test what I ship.",
   stats: [
     { number: 4, suffix: "M+", label: "Players", note: "Reached by the Flarie player app I helped maintain" },
-    { number: 85, suffix: "%+", label: "Test coverage", note: "Kept on that app’s core component" },
+    { number: 100, suffix: "%", label: "AI-native", note: "I plan, build, review and test with Claude Code on every project" },
     { number: 75, suffix: "%", label: "Lower latency", note: "On Fatoora’s API, by ending cross-region calls" },
   ],
 };
