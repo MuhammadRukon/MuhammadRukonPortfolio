@@ -25,7 +25,12 @@ export const videoUploadToken: PayloadHandler = async (req) => {
       if (totalDocs) {
         throw new APIError("A video with this file name exists. Rename the file.", 400, null, true);
       }
-      return { maximumSizeInBytes: MAX_BYTES, allowedContentTypes: MIME_TYPES };
+      // The plugin's browser code expects the name unchanged; the old SDK adds a suffix by default.
+      return {
+        addRandomSuffix: false,
+        maximumSizeInBytes: MAX_BYTES,
+        allowedContentTypes: MIME_TYPES,
+      };
     },
   });
   return Response.json(result);
