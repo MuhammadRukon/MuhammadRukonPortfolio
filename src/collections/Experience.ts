@@ -25,7 +25,9 @@ export const Experience: CollectionConfig = {
     {
       name: "highlights",
       type: "array",
-      admin: { description: "Short bullets" },
+      admin: {
+        description: "Short bullets. Put **two asterisks** on each side of a key fact to show it in coffee.",
+      },
       fields: [{ name: "point", type: "text" }],
     },
     { name: "order", type: "number" },

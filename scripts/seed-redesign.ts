@@ -96,25 +96,25 @@ const jobs = [
   {
     title: "Astha IT",
     highlights: [
-      "Ship features with a spec-first Claude Code workflow: plan, build, review, simplify, test.",
-      "Built login CAPTCHA end to end and the core storefront features for Apex4u, plus its first test setup.",
-      "Built multi-tenant login, permissions and user management for Gain.",
-      "Integrated Stripe Connect and the registration approval workflow for Ummah Unite.",
+      "Ship features with a **spec-first Claude Code workflow**: plan, build, review, simplify, test.",
+      "Built **login CAPTCHA end to end** and the core storefront features for Apex4u, plus its first test setup.",
+      "Built **multi-tenant login**, permissions and user management for Gain.",
+      "Integrated **Stripe Connect** and the registration approval workflow for Ummah Unite.",
     ],
   },
   {
     title: "Flarie AB",
     highlights: [
-      "Built Studio features used in production by thousands of brands.",
-      "Reworked the shared UI library and rolled it out to 3 of 14 microfrontends.",
-      "Kept core player app coverage above 85%, working test-first.",
+      "Built Studio features used in production by **thousands of brands**.",
+      "Reworked the shared UI library and rolled it out to **3 of 14 microfrontends**.",
+      "Kept core player app coverage **above 85%**, working test-first.",
     ],
   },
   {
     title: "Antopolis",
     highlights: [
-      "Delivered 5+ full-stack client projects, coordinating 4 developers and interns.",
-      "Mentored interns in code review, design standards and debugging.",
+      "Delivered **5+ full-stack client projects**, coordinating 4 developers and interns.",
+      "**Mentored interns** in code review, design standards and debugging.",
     ],
   },
 ];

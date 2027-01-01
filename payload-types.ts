@@ -281,7 +281,7 @@ export interface Experience {
   }[];
   company?: string | null;
   /**
-   * Short bullets
+   * Short bullets. Put **two asterisks** on each side of a key fact to show it in coffee.
    */
   highlights?:
     | {
