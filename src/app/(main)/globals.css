@@ -96,9 +96,9 @@
     overflow: hidden;
   }
   /* the loader is up; the scrollbar's room is kept, so nothing shifts when it comes back, which
-     it does behind the flood: a whole new layout is too much for the frame that lifts it.
+     it does while the name leaves: a whole new layout is too much for the frame that lifts it.
      Not for a link to the contact panel, which measures the scrollbar and locks the page itself */
-  html.loading:not(.flood, .to-contact) {
+  html.loading:not(.out, .to-contact) {
     overflow: hidden;
     scrollbar-gutter: stable;
   }
@@ -329,6 +329,11 @@ html.motion [data-reveal="rule"]:not([data-shown]) {
   html.motion [data-reveal="rule"]:not([data-shown]) {
     opacity: 0;
   }
+}
+
+/* the loader has drawn the hero's lines, and its columns lift off them: no second drawing */
+html.drawn #home > .w > :first-child > * {
+  animation: none;
 }
 
 /* count-up: width reserved by the invisible final value */

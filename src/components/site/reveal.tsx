@@ -7,6 +7,7 @@ declare global {
     /** Set by the inline script in the layout, which also uses them without this bundle. */
     __reveal?: boolean;
     __lift: () => void;
+    /** Resolves as the loader's name leaves; `loading` goes a moment later. */
     __lifted: Promise<void>;
   }
 }
@@ -16,6 +17,11 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 
 const covered = () => document.documentElement.classList.contains("loading");
+
+const lifted = async () => {
+  await window.__lifted;
+  while (covered()) await nextFrame();
+};
 
 /** Its rendered pictures are decoded and whatever it set as `ready` is done, or 3s have passed. */
 const loaded = (el: Element) => {
@@ -27,18 +33,23 @@ const loaded = (el: Element) => {
   return Promise.race([Promise.allSettled(pending), wait(3000)]);
 };
 
+/** The loader's name has risen, which is also the least time it shows. Not awaited without its font. */
+const risen = () =>
+  document.documentElement.classList.contains("named")
+    ? document.querySelector("[data-last]")?.getAnimations()[0]?.finished
+    : undefined;
+
 /** What the loader hides: pictures, the portrait's WebGL, and hydration until frames flow again. */
 const ready = async () => {
   const hero = document.querySelector('[data-reveal="hero"]');
-  const joke = document.querySelector("[data-joke]")?.getAnimations()[0];
-  // the drawing plays out once, which is also the least time it shows
-  await Promise.allSettled([hero && loaded(hero), joke?.finished]);
+  await Promise.allSettled([hero && loaded(hero), risen()]);
   let last = await nextFrame();
   for (let smooth = 0; smooth < 3 && covered(); ) {
     const now = await nextFrame();
     smooth = now - last < 50 ? smooth + 1 : 0;
     last = now;
   }
+  await risen(); // its font may have come meanwhile
 };
 
 /** Mounted once. Marks every [data-reveal] element with data-shown the first time it is seen. */
@@ -76,7 +87,7 @@ export function Reveal() {
         await Promise.race([ready(), window.__lifted]);
         if (stopped) return;
         window.__lift();
-        await window.__lifted;
+        await lifted();
         await nextFrame(); // the lift itself is work enough for one frame
         if (stopped) return;
       }
