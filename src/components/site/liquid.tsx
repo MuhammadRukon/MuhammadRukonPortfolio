@@ -10,6 +10,7 @@ const REST = 900; // a pointer that lies still lets go of its blob, so the loop 
 const POUR = 1900;
 const SWEEP = 2400;
 const SIZE = 0.42; // blob radius; every length here is in canvas heights
+const PIXELS = 2e6; // most the shader may fill; the coffee softens, the letters are text and stay sharp
 
 const VERTEX = `#version 300 es
 out vec2 v;
@@ -163,7 +164,11 @@ export function Liquid({
       const wave = level === undefined ? 0 : slosh + 0.05 * (1 - k);
       const full = level === undefined ? -0.5 : -0.2 + (level + 0.2) * (1 - (1 - k) ** 3);
 
-      const scale = Math.min(devicePixelRatio || 1, 2);
+      const scale = Math.min(
+        devicePixelRatio || 1,
+        2,
+        Math.sqrt(PIXELS / (canvas.clientWidth * canvas.clientHeight))
+      );
       const w = Math.round(canvas.clientWidth * scale);
       const h = Math.round(canvas.clientHeight * scale);
       if (canvas.width !== w || canvas.height !== h) {
