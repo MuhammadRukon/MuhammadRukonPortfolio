@@ -41,7 +41,8 @@ export function Footer({ home }: { home: Home }) {
       <div className={`w ${styles.inner}`}>
         {/* the hero's lines, so the page closes the way it opened */}
         <div className={styles.grid} aria-hidden="true">
-          {["0", "33.3%", "66.6%", "100%"].map((left) => (
+          {/* the mask clips anything past the grid's edge */}
+          {["0", "33.3%", "66.6%", "calc(100% - 1px)"].map((left) => (
             <i key={left} style={{ left }} />
           ))}
         </div>
