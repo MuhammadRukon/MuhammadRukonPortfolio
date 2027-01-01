@@ -1,0 +1,258 @@
+/* Always on screen and above the page, the menu and the contact panel. 88px tall at most. */
+.bar {
+  position: fixed;
+  z-index: 30;
+  inset: 0 0 auto;
+  color: #fff;
+  pointer-events: none;
+}
+.bar a,
+.bar button {
+  pointer-events: auto;
+}
+.bar :focus-visible {
+  outline-color: #fff;
+}
+/* a light edge alone would be lost on a white card */
+.tools :focus-visible {
+  box-shadow: 0 0 0 9px #000;
+}
+
+/*
+ * Keeps the wordmark readable over photos and pale tiles: a shadow that fades out downwards, not
+ * a bar. Absent over the hero, it comes in with the first stretch of scrolling.
+ */
+.veil {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 88px;
+  transition: opacity 0.35s var(--ease);
+}
+.veil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#000000b8, #000000a8 45%, #00000094 64%, #0000003d 84%, #0000);
+  backdrop-filter: blur(10px);
+  mask-image: linear-gradient(#000 64%, #0000);
+  animation: appear linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0 140px;
+}
+/* the open layers bring their own dark ground */
+.bar[data-layer] .veil {
+  opacity: 0;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+  --edge: clamp(18px, 2.2vw, 32px);
+  padding-inline: var(--edge);
+  /* on first paint, without waiting for any script */
+  animation: enter 0.6s var(--ease) backwards;
+}
+/* the scrollbar is gone while a layer is open; the buttons stay where they were */
+:global(html[data-locked]) .row {
+  padding-right: calc(var(--edge) + var(--bar));
+}
+/* held until the font is in (see the hero) */
+:global(html.js:not(.fonts)) .row {
+  animation-play-state: paused;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* two lines set to one width */
+.brand {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  transition: color 0.25s;
+}
+.brand > * {
+  display: block;
+  transition: transform 0.35s var(--ease);
+}
+.brand b {
+  margin: 1px 0 0 -0.04em;
+  font-size: 2em;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+}
+.brand:hover {
+  color: #ffe0b8; /* light accent: still readable on the brown hero */
+}
+.brand:hover > :first-child {
+  transform: translateX(4px);
+}
+.brand:active > * {
+  transform: scale(0.96);
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+}
+.talk,
+.burger {
+  position: relative;
+  isolation: isolate;
+  height: 48px;
+  cursor: pointer;
+  color: #000;
+  transition: transform 0.25s var(--ease);
+}
+.talk:active,
+.burger:active {
+  transform: scale(0.94);
+}
+.talk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 0 15px;
+  background: var(--o);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.burger {
+  width: 48px;
+  background: #fff;
+}
+/* the other colour spreads over the button, as on the site's other buttons */
+.talk::before,
+.burger::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #fff;
+  clip-path: inset(100% 0 0);
+  transition: clip-path 0.35s var(--ease);
+}
+.burger::before {
+  background: var(--o);
+}
+.bar:not([data-layer="contact"]) .talk:focus-visible::before,
+.burger:focus-visible::before,
+.bar[data-layer="menu"] .burger::before {
+  clip-path: inset(0);
+}
+@media (hover: hover) {
+  /* while the panel is out, the button stays the colour that poured from it */
+  .bar:not([data-layer="contact"]) .talk:hover::before,
+  .burger:hover::before {
+    clip-path: inset(0);
+  }
+  .talk:hover svg {
+    transform: translateY(-2px) rotate(-8deg);
+  }
+  .bar:not([data-layer]) .burger:hover i {
+    transform: translate(0, var(--y));
+  }
+}
+.talk svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: transform 0.35s var(--ease);
+}
+.burger i {
+  --x: 3px;
+  --y: 3.5px;
+  position: absolute;
+  top: 23px;
+  left: 14px;
+  width: 20px;
+  height: 2px;
+  background: currentColor;
+  transform: translate(var(--x), var(--y));
+  transition: transform 0.35s var(--ease);
+}
+.burger i:first-child {
+  --x: -3px;
+  --y: -3.5px;
+}
+.bar[data-layer] .burger i {
+  transform: rotate(-45deg);
+}
+.bar[data-layer] .burger i:first-child {
+  transform: rotate(45deg);
+}
+
+/* without JavaScript nothing can open, so the links themselves stand here */
+.plain {
+  display: none;
+}
+:global(html:not(.js)) .plain {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  column-gap: clamp(12px, 2.4vw, 28px);
+  font-weight: 500;
+}
+:global(html:not(.js)) .plain a {
+  padding: 4px 0;
+}
+:global(html:not(.js)) .plain a:hover {
+  color: #ffe0b8;
+}
+:global(html:not(.js)) .tools {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    animation-name: appear;
+    animation-duration: 0.2s;
+  }
+  .veil {
+    transition-duration: 0.2s;
+  }
+  .brand > *,
+  .talk,
+  .burger,
+  .talk svg,
+  .burger i {
+    transition: none;
+  }
+  .brand:hover > *,
+  .brand:active > *,
+  .talk:active,
+  .burger:active,
+  .talk:hover svg {
+    transform: none;
+  }
+  .talk::before,
+  .burger::before {
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 0.2s linear;
+  }
+  .bar:not([data-layer="contact"]) .talk:is(:hover, :focus-visible)::before,
+  .burger:is(:hover, :focus-visible)::before,
+  .bar[data-layer="menu"] .burger::before {
+    opacity: 1;
+  }
+}

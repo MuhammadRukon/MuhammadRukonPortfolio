@@ -47,6 +47,9 @@ export function Footer({ home }: { home: Home }) {
               <li>
                 <a href="#experience">Experience</a>
               </li>
+              <li>
+                <a href="#contact">Contact</a>
+              </li>
             </ul>
           </nav>
           {links.length > 0 && (

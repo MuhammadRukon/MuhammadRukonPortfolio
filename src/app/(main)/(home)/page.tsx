@@ -1,5 +1,5 @@
 import { About } from "@/components/sections/about";
-import { Contact } from "@/components/sections/contact";
+import { ContactFallback } from "@/components/sections/contact";
 import { Experience } from "@/components/sections/experience";
 import { Hero } from "@/components/sections/hero";
 import { OffWork } from "@/components/sections/off-work";
@@ -26,19 +26,25 @@ export default async function Page() {
   return (
     <>
       <Nav home={home} />
-      <Hero home={home} projects={shownProjects} />
-      <main>
-        <About home={home} skills={skills.docs} />
-        <Work projects={shownProjects} />
-        <Experience
-          experiences={byOrder(experiences.docs)}
-          // records without an order stay off the page
-          educations={byOrder(educations.docs.filter((item) => typeof item.order === "number"))}
-        />
-        <OffWork home={home} />
-        <Contact home={home} />
-      </main>
-      <Footer home={home} />
+      {/* switched off while the menu or the contact panel is open; isolated so that nothing in
+          it can rise above the header */}
+      <div id="page" className="isolate">
+        <Hero home={home} projects={shownProjects} />
+        <main>
+          <About home={home} skills={skills.docs} />
+          <Work projects={shownProjects} />
+          <Experience
+            experiences={byOrder(experiences.docs)}
+            // records without an order stay off the page
+            educations={byOrder(
+              educations.docs.filter((item) => typeof item.order === "number")
+            )}
+          />
+          <OffWork home={home} />
+          <ContactFallback home={home} />
+        </main>
+        <Footer home={home} />
+      </div>
     </>
   );
 }

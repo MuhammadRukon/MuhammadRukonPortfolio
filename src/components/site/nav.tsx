@@ -1,23 +1,9 @@
 import type { Home } from "@payload-types";
+import { Contact } from "@/components/sections/contact";
 import { socialLinks } from "./footer";
-import { Menu } from "./menu";
-import styles from "./nav.module.css";
+import { Header } from "./header";
 
+/** The fixed header with the two layers it opens. Only links go to the browser, not the record. */
 export function Nav({ home }: { home: Home }) {
-  return (
-    <div className={styles.bar}>
-      <nav className={`w ${styles.nav}`} aria-label="Main">
-        <a href="#home" className={styles.brand}>
-          Rukon
-        </a>
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a href="#experience">Experience</a>
-        <a href="#contact">Contact</a>
-        <div className={styles.tools}>
-          <Menu links={socialLinks(home)} />
-        </div>
-      </nav>
-    </div>
-  );
+  return <Header links={socialLinks(home)} contact={<Contact home={home} />} />;
 }
