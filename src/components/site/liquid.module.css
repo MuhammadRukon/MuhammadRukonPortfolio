@@ -50,6 +50,7 @@
   --w: var(--glow-w, max(1300px, 110vw));
   position: absolute;
   z-index: -1;
+  opacity: var(--glow, 1);
   top: 50%;
   left: 50%;
   width: var(--w);

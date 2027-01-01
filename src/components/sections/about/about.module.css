@@ -11,8 +11,9 @@
   margin-top: var(--s-16);
 }
 
-/* the hero's ground again: warm light, thin lines and crosses */
+/* the hero's ground again: faint warm light, thin lines and crosses */
 .stage {
+  --glow: 0.28;
   position: relative;
   isolation: isolate;
   container-type: inline-size;
