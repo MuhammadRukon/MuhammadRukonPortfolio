@@ -8,7 +8,7 @@ import styles from "./contact.module.css";
 const OPENING = 1150;
 const CLOSING = EXIT - 50;
 
-/** Pours out of the "Let's talk" button: first the button's own accent, then the coffee brown. */
+/** Pours out of the "Let's talk" button: first the button's own accent, then the dark panel. */
 export function ContactPanel({
   open,
   from,
@@ -50,7 +50,7 @@ export function ContactPanel({
       }
       const button = from.current!.getBoundingClientRect();
       layers.forEach((el, i) => {
-        // the crema runs ahead of the coffee
+        // the crema runs ahead of the panel
         const k = i ? Math.max(0, (p - 0.12) / 0.88) : Math.min(1, p / 0.88);
         const box = el.getBoundingClientRect();
         const origin = {

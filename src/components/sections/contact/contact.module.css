@@ -45,9 +45,7 @@
   background: var(--o);
 }
 .panel {
-  background:
-    radial-gradient(70% 42% at 88% 0%, #7a4c2e, transparent 75%),
-    radial-gradient(80% 45% at 10% 100%, #5d3a23, transparent 75%), #2b1b11;
+  background: #121212;
 }
 /* starts below the header, so nothing slides under its buttons */
 .scroll {
@@ -107,17 +105,17 @@
   display: block;
   width: 100%;
   padding: var(--s-12);
-  border: 1px solid #b08d72;
+  border: 1px solid #767676;
   border-radius: 0;
   scroll-margin-top: 54px; /* brings its label along */
-  background: #140c07;
+  background: #0a0a0a;
   transition:
     border-color 0.25s,
     background-color 0.25s,
     color 0.25s;
 }
 .form :is(input, textarea):hover {
-  border-color: #e9cdb4;
+  border-color: #d4d4d4;
 }
 .form textarea {
   height: clamp(110px, 24vh, 260px);
@@ -137,7 +135,7 @@
   text-decoration: underline;
 }
 .form a:hover {
-  color: #ffe0b8;
+  color: var(--ot);
 }
 
 /* Closed, a slot takes no room. */
@@ -146,7 +144,7 @@
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
-  color: #e6d8cb;
+  color: #d4d4d4;
   transition:
     grid-template-rows 0.35s var(--ease),
     opacity 0.35s var(--ease),
@@ -241,11 +239,11 @@
     text-decoration-color 0.25s;
 }
 .more li a:hover {
-  color: #ffe0b8;
+  color: var(--ot);
   text-decoration-color: currentColor;
 }
 .more :global(.go) {
-  background: #140c07;
+  background: #0a0a0a;
 }
 
 .fallback {
