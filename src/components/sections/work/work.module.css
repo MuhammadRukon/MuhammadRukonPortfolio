@@ -129,8 +129,10 @@
     inset: calc(var(--y) + var(--h) + 4px) -50% auto;
     height: calc(100svh - var(--y) - var(--h) - 4px);
     border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-    background: linear-gradient(#1a1a1a, var(--bg) 78%);
-    mask-image: linear-gradient(90deg, #0000 22%, #000 42% 58%, #0000 78%);
+    /* its sides fade under the ground colour: a mask on a curve this big stalls the first drawing */
+    background:
+      linear-gradient(90deg, var(--bg) 22%, #0c0c0c00 42% 58%, var(--bg) 78%),
+      linear-gradient(#1a1a1a, var(--bg) 78%);
   }
   :global(html.js) .heading {
     padding-top: var(--clear);
