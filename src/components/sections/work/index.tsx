@@ -72,7 +72,7 @@ export function Work({ projects }: { projects: Project[] }) {
                   <a className={styles.card} href={project.link} style={size}>
                     <span className="sr-only">{project.title}</span>
                     {/* one span per letter: each stands on the curved wall by itself */}
-                    <span className={styles.name} data-name="" aria-hidden="true">
+                    <span className={`${styles.name} text-title`} data-name="" aria-hidden="true">
                       {lines.map((line, l) => (
                         <Fragment key={l}>
                           {l > 0 && (
@@ -91,7 +91,7 @@ export function Work({ projects }: { projects: Project[] }) {
                         </Fragment>
                       ))}
                     </span>
-                    <span className={styles.meta} data-bend="">
+                    <span className={`${styles.meta} text-small font-medium`} data-bend="">
                       <b aria-hidden="true">({String(i + 1).padStart(2, "0")})</b>{" "}
                       {project.category}
                     </span>

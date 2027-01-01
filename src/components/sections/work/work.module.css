@@ -1,37 +1,32 @@
 /* Without scripting or with reduced motion: a plain list. The wall replaces it further down. */
 .section {
   --clear: 92px; /* kept free for the fixed site header */
-  padding-bottom: clamp(70px, 8.5vw, 130px);
+  padding-bottom: var(--section);
   scroll-margin-top: var(--clear);
 }
 .view {
-  width: min(1240px, 100% - clamp(36px, 12vw, 300px));
+  width: min(1240px, 100% - var(--gutter));
   margin-inline: auto;
 }
 .ring {
   display: grid;
-  gap: clamp(44px, 6vw, 84px);
+  gap: clamp(48px, 6vw, 96px);
 }
 .card {
   display: grid;
   grid-template: "pic meta" auto "pic name" auto "pic blurb" 1fr / 1.1fr 1fr;
-  column-gap: clamp(24px, 4vw, 60px);
+  column-gap: clamp(24px, 4vw, 64px);
 }
 .meta {
   grid-area: meta;
-  font-size: 15px;
 }
 .meta b {
   color: var(--ot);
-  font-weight: 500;
+  font-weight: inherit;
 }
 .name {
   grid-area: name;
-  margin: 10px 0 14px;
-  font-size: clamp(32px, 4.4vw, 60px);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.045em;
+  margin: var(--s-8) 0 var(--s-16);
 }
 .name i {
   font-style: normal;
@@ -43,8 +38,7 @@
 .blurb {
   grid-area: blurb;
   max-width: 46ch;
-  color: var(--mid);
-  line-height: 1.4;
+  color: var(--soft);
 }
 .pic {
   grid-area: pic;
@@ -82,13 +76,13 @@
   margin-bottom: 0.06em;
   overflow-wrap: anywhere;
   font-size: 27cqw;
+  font-weight: 700;
   line-height: 0.9;
-  letter-spacing: -0.07em;
+  letter-spacing: var(--tracking-display);
 }
 /* neither picture nor figure */
 .figure b[data-word] {
   font-size: 15cqw;
-  letter-spacing: -0.055em;
 }
 
 @media (max-width: 700px) {
@@ -96,7 +90,7 @@
     grid-template: "pic" "meta" "name" "blurb" / 1fr;
   }
   .meta {
-    margin-top: 14px;
+    margin-top: var(--s-16);
   }
 }
 
@@ -109,7 +103,7 @@
 @media (prefers-reduced-motion: no-preference) {
   :global(html.js) .section {
     /* top of the stage to under the heading */
-    --top: calc(var(--clear) + clamp(38px, 5vw, 72px));
+    --top: calc(var(--clear) + var(--text-h2));
     --rest: calc(100svh - var(--top));
     --group: 76vw;
     --gap: 9vw;
@@ -203,10 +197,8 @@
 
   :global(html.js) .meta,
   :global(html.js) .blurb {
-    bottom: calc(100% + 16px);
+    bottom: calc(100% + var(--s-16));
     margin: 0;
-    font-size: 15px;
-    line-height: 1.35;
     opacity: calc(0.12 + 0.88 * var(--light, 1));
   }
   :global(html.js) .meta {
@@ -225,8 +217,9 @@
     margin: 0;
     translate: 0 50%;
     font-size: var(--font);
+    font-weight: 600;
     line-height: 0.92;
-    letter-spacing: -0.05em;
+    letter-spacing: var(--tracking-display);
     white-space: nowrap;
   }
   :global(html.js) .name br {
@@ -297,24 +290,22 @@
     }
     :global(html.js) .meta,
     :global(html.js) .blurb {
-      bottom: calc(100% + 10px);
-      font-size: 13px;
+      bottom: calc(100% + var(--s-8));
+      font-size: var(--text-label);
+      line-height: var(--text-label--line-height);
     }
   }
 
   /* phones and upright tablets: a gentler curve, the name above the card instead of beside it */
   @media (max-width: 700px), (max-width: 1000px) and (orientation: portrait) {
     :global(html.js) .section {
-      --chip-row: 45px;
-      --top: calc(var(--clear) + var(--chip-row) + 38px);
+      --chip-row: 42px; /* the chip and the gap under it */
+      --top: calc(var(--clear) + var(--chip-row) + var(--text-h2));
       --group: 80vw;
       --gap: 14vw;
       --w: min(80vw, var(--rest) * 0.42 * 1.6);
       --y: calc(var(--top) + (var(--rest) - var(--h)) * 0.56);
       height: calc(100svh + var(--travels) * 62svh);
-    }
-    :global(html.js) .heading > * {
-      gap: 14px;
     }
     :global(html.js) .card {
       --font: min(17vw, 140vw / var(--chars), var(--rest) * 0.11);
@@ -336,17 +327,18 @@
       translate: none;
     }
     :global(html.js) .meta {
-      bottom: calc(100% + var(--rise) + 48px);
+      bottom: calc(100% + var(--rise) + 2lh + var(--s-4));
     }
     :global(html.js) .blurb {
       right: auto;
       left: 0;
       bottom: auto;
-      top: calc(var(--rise) * -1 - 44px);
+      top: calc(var(--rise) * -1 - 2lh);
       width: 100%;
       max-width: none;
-      /* two lines at most on the narrowest phones */
-      font-size: clamp(12px, 3.6vw, 15px);
+      /* there is room for two lines and no more */
+      font-size: min(3.85vw, var(--text-small));
+      line-height: var(--text-small--line-height);
       text-align: left;
     }
   }
