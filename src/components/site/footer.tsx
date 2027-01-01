@@ -97,7 +97,7 @@ export function Footer({ home }: { home: Home }) {
           <Liquid>Rukon</Liquid>
         </div>
       </div>
-      <p className={styles.last}>Designed and built by Muhammad Sheikh Rukon, 2026</p>
+      <p className={styles.last}>Designed and built by Muhammad Sheikh Rukon, {new Date().getFullYear()}</p>
     </footer>
   );
 }
