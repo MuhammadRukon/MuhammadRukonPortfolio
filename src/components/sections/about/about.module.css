@@ -20,6 +20,7 @@
 .stage {
   position: relative;
   isolation: isolate;
+  container-type: inline-size;
   overflow: clip;
   background: var(--bg); /* the figures blend with it */
   margin-block: clamp(48px, 5vw, 76px) clamp(70px, 8vw, 120px);
@@ -33,20 +34,22 @@
   background: linear-gradient(var(--bg), #0000 30% 70%, var(--bg));
 }
 .stats {
-  display: flex;
-  flex-wrap: wrap;
+  --col: min(1240px, 100cqw - clamp(36px, 12vw, 300px)); /* the width .w gives it */
+  --pad: clamp(0px, 2.6vw, 40px);
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
 }
 .stat {
   position: relative;
-  flex: 1 1 340px;
-  container-type: inline-size;
-  padding: clamp(36px, 4vw, 60px) 0 clamp(32px, 3.4vw, 50px) clamp(0px, 2.6vw, 40px);
+  padding: clamp(36px, 4vw, 60px) 0 clamp(32px, 3.4vw, 50px) var(--pad);
 }
 .stat strong {
   display: block;
   width: fit-content;
   /* .68em is the average figure, with room for an M or a % */
-  font-size: calc(94cqw / var(--length) / 0.68);
+  font-size: calc(
+    (var(--col) / var(--columns) - var(--pad)) * 0.94 / var(--length) / 0.68
+  );
 }
 .stat p {
   max-width: 24em;
@@ -65,11 +68,11 @@
 }
 /* the first figure has a row to itself, its words beside it */
 .stat:first-child {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   padding-left: 0;
 }
 .stat:first-child strong {
-  font-size: min(66cqw / var(--length) / 0.68, 440px);
+  font-size: min(var(--col) * 0.66 / var(--length) / 0.68, 440px);
 }
 .line {
   position: absolute;
@@ -161,13 +164,16 @@
     grid-template-columns: 1fr;
   }
 }
+@media (max-width: 760px) {
+  .stats {
+    --pad: 0px;
+    grid-template-columns: 1fr;
+  }
+  .stat:nth-child(n) strong {
+    font-size: calc(var(--col) * 0.94 / var(--length) / 0.68);
+  }
+}
 @media (max-width: 700px) {
-  .stat {
-    padding-left: 0;
-  }
-  .stat:first-child strong {
-    font-size: calc(94cqw / var(--length) / 0.68);
-  }
   .row {
     grid-template-columns: 1fr;
   }

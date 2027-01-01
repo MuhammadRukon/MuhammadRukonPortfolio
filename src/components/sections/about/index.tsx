@@ -66,7 +66,12 @@ export function About({ home, skills }: { home: Home; skills: Skill[] }) {
       {stats.length > 0 && (
         <div className={styles.stage}>
           <Glow />
-          <div className={`w ${styles.stats}`}>
+          <div
+            className={`w ${styles.stats}`}
+            style={
+              { "--columns": Math.min(3, Math.max(1, stats.length - 1)) } as CSSProperties
+            }
+          >
             {stats.map((stat, i) => {
               // a share is filled to that share, anything else to the brim
               const level = stat.suffix.startsWith("%")

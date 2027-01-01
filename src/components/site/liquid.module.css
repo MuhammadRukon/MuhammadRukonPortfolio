@@ -2,7 +2,8 @@
  * The box is exactly as tall as the capitals (.72em), plus a little air for the canvas.
  * Inside it: white letters on black, with the canvas multiplied on top, so coffee shows only in the
  * letters. The whole is then screened onto the page, which makes its black see-through. Between it
- * and the coloured ground there must be no element with its own stacking context.
+ * and the coloured ground there must be no element with its own stacking context, which in some
+ * browsers includes a size container.
  */
 .liquid {
   display: block;

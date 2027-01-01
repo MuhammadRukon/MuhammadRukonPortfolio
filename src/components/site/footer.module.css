@@ -1,6 +1,7 @@
 .footer {
   position: relative;
   isolation: isolate;
+  container-type: inline-size;
   overflow: clip;
   background: var(--bg); /* the wordmark blends with it */
 }
@@ -90,14 +91,13 @@
 /* as wide as the page; the liquid runs through it under the cursor or a finger */
 .word {
   position: relative;
-  container-type: inline-size;
   padding-block: clamp(30px, 2.8vw, 40px) clamp(34px, 3vw, 44px);
   touch-action: pan-y pinch-zoom; /* sideways stirs, up and down still scrolls */
   cursor: default;
   user-select: none;
 }
 .word > span {
-  font-size: 39.6cqw;
+  font-size: calc(min(1240px, 100cqw - clamp(36px, 12vw, 300px)) * 0.396); /* of .w */
 }
 .word i {
   position: absolute;
