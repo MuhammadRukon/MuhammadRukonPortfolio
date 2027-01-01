@@ -96,6 +96,7 @@ const jobs = [
   {
     title: "Astha IT",
     highlights: [
+      "Ship features with a spec-first Claude Code workflow: plan, build, review, simplify, test.",
       "Built login CAPTCHA end to end and the core storefront features for Apex4u, plus its first test setup.",
       "Built multi-tenant login, permissions and user management for Gain.",
       "Integrated Stripe Connect and the registration approval workflow for Ummah Unite.",
