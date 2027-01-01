@@ -7,10 +7,10 @@ import styles from "./experience.module.css";
 const filled = (list: { point?: string | null }[] | null | undefined) =>
   (list ?? []).flatMap(({ point }) => (point?.trim() ? [point] : []));
 
-/** "Dec 2025 - Present" is set as a huge start and a small rest. */
+/** "Dec 2025 - Present" is set as a huge start and a small end, whatever its dash and spaces. */
 function split(period: string) {
-  const [, start, rest] = /^(.*?\S)\s*([-–—].*)$/.exec(period.trim()) ?? [];
-  return start ? { start, rest } : { start: period.trim(), rest: "" };
+  const [start, end] = period.trim().split(/\s*[-–—]\s*(.*)/);
+  return { start, end };
 }
 
 export function Experience({
@@ -48,20 +48,20 @@ export function Experience({
         <SectionHeading chip="Experience" title="Career" muted="journey" />
         <Stack className={styles.stack}>
           {cards.map(({ id, period, title, place, points }, i) => {
-            const { start, rest } = split(period ?? "");
+            const { start, end } = split(period ?? "");
             return (
               <li key={id} className={styles.slot} style={{ "--i": i } as CSSProperties}>
                 <article className={styles.card}>
                   <div data-body="" className={styles.body}>
                     {start && (
                       <p
-                        className={styles.date}
+                        className={`${styles.date} text-subtitle`}
                         style={{ "--length": Math.max(8, start.length) } as CSSProperties}
                       >
                         <b data-reveal="lines">{start}</b>{" "}
-                        {rest && (
+                        {end && (
                           <span data-reveal="lines" style={{ "--i": 2 } as CSSProperties}>
-                            {rest}
+                            – {end}
                           </span>
                         )}
                       </p>
@@ -76,8 +76,8 @@ export function Experience({
                       data-long={points.length ? undefined : ""}
                     >
                       <div>
-                        <h3>{title}</h3>
-                        {place && <p className={styles.place}>{place}</p>}
+                        <h3 className="text-title">{title}</h3>
+                        {place && <p className={`${styles.place} text-small`}>{place}</p>}
                       </div>
                       {points.length > 0 && (
                         <ul>

@@ -1,6 +1,6 @@
 .stack {
   display: grid;
-  gap: 12px;
+  gap: var(--s-12);
 }
 /* the further back in time, the darker the roast */
 .slot {
@@ -25,24 +25,20 @@
 }
 .body {
   container-type: inline-size;
-  padding: clamp(20px, 2.8vw, 40px);
+  padding: clamp(24px, 2.8vw, 48px);
 }
 .date {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px 0.5em;
-  font-size: clamp(20px, 3vw, 40px);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  gap: var(--s-8) var(--s-16);
 }
 .date b {
   margin-left: -0.05em;
-  font-size: min(132cqw / var(--length), 25svh);
-  font-weight: 700;
-  letter-spacing: -0.06em;
-  line-height: 0.76;
+  font-size: min(var(--text-date), 172cqw / var(--length)); /* never wider than the card */
+  font-weight: var(--text-date--font-weight);
+  letter-spacing: var(--text-date--letter-spacing);
+  line-height: var(--text-date--line-height);
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -50,7 +46,7 @@
 .rule {
   position: relative;
   height: 1px;
-  margin-block: clamp(22px, 2.6vw, 36px);
+  margin-block: clamp(24px, 2.6vw, 32px);
 }
 .rule i {
   position: absolute;
@@ -75,14 +71,10 @@
 .what {
   display: grid;
   grid-template-columns: 1fr 1.5fr;
-  gap: 18px 40px;
+  gap: var(--s-24) var(--s-32);
 }
 .what h3 {
   max-width: 18em;
-  font-size: clamp(28px, 3.6vw, 52px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.05em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -94,24 +86,21 @@
   text-transform: none;
 }
 .place {
-  margin-top: 10px;
+  margin-top: var(--s-8);
 }
 .what ul {
   display: grid;
   align-content: start;
-  gap: 10px;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.4;
+  gap: var(--s-12);
 }
 .what li {
   position: relative;
-  padding-left: 24px;
+  padding-left: var(--s-24);
 }
 .what li::before {
   content: "";
   position: absolute;
-  top: 0.45em;
+  top: calc(0.5lh - 4px);
   left: 0;
   width: 8px;
   height: 8px;
@@ -122,14 +111,8 @@
   .date {
     display: grid;
   }
-  .date b {
-    font-size: calc(172cqw / var(--length));
-  }
   .what {
     grid-template-columns: 1fr;
-  }
-  .what ul {
-    font-size: 16px;
   }
 }
 
