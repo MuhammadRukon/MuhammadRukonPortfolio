@@ -60,7 +60,7 @@ export function Cards({ cards }: { cards: Card[] }) {
                   </svg>
                 </i>
               </span>
-              <b className={styles.name}>{card.title}</b>
+              <b className={`${styles.name} text-small font-medium`}>{card.title}</b>
               <span className="sr-only">, play video</span>
             </button>
           </li>
@@ -96,7 +96,7 @@ export function Cards({ cards }: { cards: Card[] }) {
         }}
       >
         <header className={styles.header}>
-          <b id="player-title">{playing?.title}</b>
+          <b id="player-title" className="text-subtitle">{playing?.title}</b>
           <button type="button" onClick={dismiss} aria-label="Close video">
             <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
               <path d="m3 3 18 18M21 3 3 21" stroke="currentColor" strokeWidth="2" />
@@ -119,7 +119,7 @@ export function Cards({ cards }: { cards: Card[] }) {
             />
           )}
           {state === "failed" && (
-            <p role="alert">This video could not be played. Close it and try again.</p>
+            <p role="alert" className="text-lead">This video could not be played. Close it and try again.</p>
           )}
         </div>
       </dialog>

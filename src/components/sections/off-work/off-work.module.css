@@ -1,7 +1,7 @@
 .fun {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  gap: var(--s-12);
 }
 .card {
   display: block;
@@ -26,8 +26,8 @@
 }
 .play {
   position: absolute;
-  left: 14px;
-  bottom: 14px;
+  left: var(--s-16);
+  bottom: var(--s-16);
   display: grid;
   place-items: center;
   width: 54px;
@@ -50,9 +50,7 @@
 }
 .name {
   display: block;
-  padding-top: 12px;
-  font-size: 18px;
-  font-weight: 600;
+  padding-top: var(--s-12);
 }
 
 .player {
@@ -85,8 +83,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 8px 8px 20px;
-  font-size: 18px;
+  padding: var(--s-8) var(--s-8) var(--s-8) var(--s-24);
 }
 .header button {
   display: grid;
@@ -123,11 +120,8 @@
 }
 .screen p {
   position: relative;
-  padding: 20px;
+  padding: var(--s-24);
   text-align: center;
-  font-size: clamp(18px, 2.2vw, 28px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
   animation: appear 0.3s var(--ease) both;
 }
 @keyframes appear {
@@ -138,6 +132,7 @@
 @media (max-width: 700px) {
   .fun {
     grid-template-columns: 1fr;
+    gap: var(--s-24);
   }
 }
 @media (prefers-reduced-motion: reduce) {
