@@ -5,9 +5,30 @@ import type { Home, Media, Project } from "@payload-types";
 import { Picture as LazyPicture } from "@/components/sections/work/picture";
 import { Parallax } from "./parallax";
 import { Portrait } from "./portrait";
+import { Titles } from "./titles";
 import styles from "./hero.module.css";
 
 const NAME = "Rukon";
+
+/** The last word goes on a line of its own. */
+const toLines = (title: string) => {
+  const words = title.split(/\s+/);
+  const last = words.pop()!;
+  return words.length ? [words.join(" "), last] : [last];
+};
+
+// Host Grotesk capitals at weight 800, A to Z, in 1/1000 em.
+const CAPITALS = [
+  674, 597, 705, 685, 539, 523, 733, 675, 234, 401, 630, 521, 855, 691, 760, 589, 789, 640, 607,
+  587, 634, 710, 1012, 637, 642, 542,
+];
+/** In em at the display tracking, so the CSS can fit the titles before any script runs. */
+const widthOf = (line: string) =>
+  [...line.toUpperCase()].reduce(
+    (sum, letter) =>
+      sum + (letter === " " ? 307 : (CAPITALS[letter.charCodeAt(0) - 65] ?? 860)) / 1000 - 0.05,
+    0
+  );
 
 type Picture = { url: string; width: number; height: number };
 
@@ -42,10 +63,16 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
   preload(photo.url, { as: "image" });
   const card = projects.find((p) => p.featured) ?? projects.find((p) => picture(p.image));
   const cardImage = picture(card?.image);
+  const designations = (home.designations ?? []).map((d) => d.designation.trim()).filter(Boolean);
+  const titles = (designations.length ? designations : [NAME]).map(toLines);
+  const fit = {
+    "--widest": Math.max(...titles.flat().map(widthOf)).toFixed(2),
+    "--lines": Math.max(...titles.map((lines) => lines.length)),
+  } as CSSProperties;
 
   return (
     <header id="home" className={styles.hero}>
-      <div className={`w ${styles.inner}`}>
+      <div className={`w ${styles.inner}`} style={fit}>
         {/* Lines, name, tagline and ghost word do not wait for the bundle; see the timeline in the CSS. */}
         <div className={styles.grid} aria-hidden="true">
           {["0", "33.3%", "66.6%", "100%"].map((left) => (
@@ -72,8 +99,14 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
             ])}
           </p>
         )}
-        <p className={`${styles.who} text-small font-semibold`}>Muhammad Sheikh</p>
-        <h1 className={styles.name}>{NAME}</h1>
+        <div className={styles.name}>
+          {/* its animation is the clock of the whole entrance (reveal.tsx) */}
+          <h1 className={`${styles.who} text-small font-semibold`}>
+            {designations.length ? `Muhammad Sheikh ${NAME}` : "Muhammad Sheikh"}
+            <span className="sr-only">{designations.length ? `, ${designations[0]}` : ` ${NAME}`}</span>
+          </h1>
+          <Titles titles={titles} />
+        </div>
         <script dangerouslySetInnerHTML={{ __html: startText }} />
         <Parallax />
 

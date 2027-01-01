@@ -27,6 +27,12 @@
 .inner {
   position: relative;
   height: 100%;
+  container-type: inline-size;
+  /* The titles: as wide as the room beside the talk card, as tall as the room under the chin.
+     --widest (em) and --lines come from index.tsx. */
+  --room: calc(100cqw - 334px);
+  --tall: min(29svh, 290px);
+  --size: min(196px, var(--room) / var(--widest), var(--tall) / var(--lines));
 }
 
 .grid {
@@ -133,22 +139,68 @@
 .intro span {
   display: inline-block;
 }
-.who {
-  position: absolute;
-  z-index: 4;
-  left: 0;
-  bottom: calc(7% + clamp(76px, 13.4vw, 196px) * 0.86);
-}
 .name {
   position: absolute;
   z-index: 4;
-  left: -0.05em;
+  left: 0;
   bottom: 7%;
-  font-size: clamp(76px, 13.4vw, 196px);
+}
+.who {
+  margin-bottom: var(--s-4);
+}
+.titles {
+  position: relative;
+  width: max-content;
+  margin-left: -0.05em;
+  font-size: var(--size);
   font-weight: 800;
   letter-spacing: var(--tracking-display);
-  line-height: 0.8;
+  line-height: 0.86;
   text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+/* all in one place, so the widest one keeps the room */
+.stack {
+  display: grid;
+}
+.title {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+.title + .title {
+  visibility: hidden;
+}
+.letter {
+  position: relative;
+  transition: color 0.35s;
+}
+/* only the letters answer the pointer, not the empty room beside them */
+:global(html.js) .titles:has(button) .letter {
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* the real letter keeps its place, unseen, under a random one */
+.letter[data-random] {
+  color: var(--o);
+  -webkit-text-fill-color: transparent;
+  transition: none;
+}
+.letter[data-random]::after {
+  content: attr(data-random);
+  position: absolute;
+  inset-inline: -0.5em;
+  text-align: center;
+  -webkit-text-fill-color: currentColor;
+  pointer-events: none;
+}
+.titles button {
+  position: absolute;
+  inset: 0;
+}
+:global(html:not(.js)) .titles button {
+  display: none;
 }
 
 .polar {
@@ -278,15 +330,17 @@
   }
   .intro {
     top: auto;
-    bottom: calc(124px + 25vw);
+    bottom: calc(160px + 0.86 * var(--lines) * var(--size));
     width: 100%;
   }
-  .who,
   .polar {
     display: none;
   }
+  .inner {
+    --room: 100cqw;
+    --tall: 27.5vw;
+  }
   .name {
-    font-size: 27.5vw;
     bottom: 122px;
   }
   .talk {
@@ -303,7 +357,6 @@
 .grid,
 .ghost,
 .intro,
-.who,
 .name,
 .polar,
 .talk {
@@ -327,8 +380,8 @@
 .grid u {
   animation: appear 0.6s var(--ease) 0.5s backwards;
 }
-.name,
-.who {
+.who,
+.titles {
   --blur: 18px;
   animation: sharpen 0.9s var(--ease) 0.5s backwards;
 }
@@ -343,7 +396,7 @@
   animation-play-state: paused;
 }
 /* held until the font is in and the loader lifts (see index.tsx) */
-:global(html.js:not(.fonts)) :is(.name, .who, .intro span, .ghost) {
+:global(html.js:not(.fonts)) :is(.who, .titles, .intro span, .ghost) {
   animation-play-state: paused;
 }
 /* its bare spaces would count as a layout shift when the font arrives */
@@ -397,11 +450,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero::before,
-  .hero :is(.grid i, .grid u, .name, .who, .ghost, .intro span) {
+  .hero :is(.grid i, .grid u, .who, .titles, .ghost, .intro span) {
     animation: appear 0.2s linear backwards;
   }
   :global(html:not(.js)) .hero .stage :is(.me, .polar, .talk) {
     animation: appear 0.2s linear backwards;
+  }
+  .titles button {
+    display: none;
+  }
+  :global(html.js) .titles:has(button) .letter {
+    pointer-events: none;
   }
   .hero :is(.me, .polar, .talk, .face, .pic img, .mini img) {
     transition: opacity 0.2s linear;

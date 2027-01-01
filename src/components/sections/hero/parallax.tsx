@@ -14,7 +14,6 @@ const LAYERS = [
   // never negative on scroll: rising would show the portrait's cut bottom edge
   [styles.me, 18, 8, 0.12, 0.12],
   [styles.intro, 10, 5, -0.12, -0.08],
-  [styles.who, 8, 4, -0.08, -0.08],
   [styles.name, 8, 4, -0.08, -0.08],
   [styles.polar, 22, 12, -0.16, -0.16],
   [styles.talk, 12, 5, -0.05, -0.08],
