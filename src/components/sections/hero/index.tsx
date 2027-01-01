@@ -145,11 +145,9 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
               />
             </span>
             <span className={styles.text}>
-              <small className="text-label">Let’s talk</small>
-              <span>
-                <b className="text-small font-semibold">{NAME}</b>
-                <small className="text-label">Software engineer</small>
-              </span>
+              <small className="text-label">Got a technical problem?</small>{" "}
+              <b className="text-subtitle">Let’s solve it</b>
+              <span className="sr-only">, contact me</span>
             </span>
             <b className={styles.arrow}>
               <svg viewBox="0 0 24 24" aria-hidden="true">

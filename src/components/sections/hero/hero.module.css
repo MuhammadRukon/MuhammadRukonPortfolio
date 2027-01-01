@@ -231,9 +231,9 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  white-space: nowrap; /* the question runs on above the arrow */
 }
 .text small {
-  display: block;
   color: var(--mid);
 }
 .arrow {
