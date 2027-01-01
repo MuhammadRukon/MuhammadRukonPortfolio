@@ -28,7 +28,9 @@ export function pour(
       0.15 * Math.sin(a * 4 + 0.6 + seconds * 0.7) +
       0.12 * Math.sin(a * 7 - 1.1 - seconds * 1.1) +
       0.06 * Math.sin(a * 12 + 2.4 + seconds * 1.6);
-    const r = reach * (0.72 + 0.18 * Math.sin(a) + lobes * smooth(p * 2.2) * (0.35 + 0.65 * calm));
+    const r =
+      reach *
+      (0.72 + 0.18 * Math.sin(a) + lobes * smooth(p * 2.2) * (0.35 + 0.65 * calm));
     const y = from.y + r * Math.sin(a);
     const wall =
       edge +
