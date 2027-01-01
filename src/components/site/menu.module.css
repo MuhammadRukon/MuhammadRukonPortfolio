@@ -38,8 +38,8 @@
 .columns {
   display: grid;
   grid-template-columns: 1.7fr 1fr;
-  gap: 50px;
-  padding-block: 5vh 40px;
+  gap: var(--s-48);
+  padding-block: 5vh var(--s-48);
 }
 .item {
   opacity: 0;
@@ -57,36 +57,28 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: clamp(42px, 6.5vw, 84px);
-  font-weight: 700;
-  letter-spacing: -0.055em;
-  line-height: 1.18;
-  text-transform: uppercase;
+  padding-block: var(--s-8);
+  font-size: clamp(40px, 40px + 44 * var(--f), 84px); /* larger than the other headings */
 }
 .big a::after {
   content: "+";
   content: "+" / "";
   font-size: 0.6em;
-  font-weight: 300;
+  font-weight: 400;
 }
 .big a:hover,
 .side a:hover {
   color: var(--o);
 }
 .side small {
-  color: #aaa;
-  font-size: 15px;
+  color: var(--mid);
 }
 .side p {
-  margin: 4px 0 26px;
-  font-size: 21px;
-  font-weight: 600;
+  margin: var(--s-4) 0 var(--s-24);
 }
 .side li a {
   display: block;
-  padding: 8px 0;
-  font-size: 21px;
-  font-weight: 600;
+  padding: var(--s-8) 0;
 }
 @media (max-width: 700px) {
   .columns {

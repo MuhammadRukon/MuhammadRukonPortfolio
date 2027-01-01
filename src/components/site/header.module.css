@@ -49,7 +49,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--s-16);
   min-height: 72px;
   --edge: clamp(18px, 2.2vw, 32px);
   padding-inline: var(--edge);
@@ -108,7 +108,7 @@
 
 .tools {
   display: flex;
-  gap: 8px;
+  gap: var(--s-8);
 }
 .talk,
 .burger {
@@ -126,10 +126,9 @@
 .talk {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 18px 0 15px;
+  gap: var(--s-8);
+  padding-inline: var(--s-16);
   background: var(--o);
-  font-weight: 600;
   white-space: nowrap;
 }
 .burger {
@@ -209,11 +208,10 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: end;
-  column-gap: clamp(12px, 2.4vw, 28px);
-  font-weight: 500;
+  column-gap: clamp(12px, 2.4vw, 24px);
 }
 :global(html:not(.js)) .plain a {
-  padding: 4px 0;
+  padding: var(--s-4) 0;
 }
 :global(html:not(.js)) .plain a:hover {
   color: #ffe0b8;

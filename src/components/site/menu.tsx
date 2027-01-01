@@ -36,6 +36,7 @@ export function Menu({
               <div key={href} className={styles.item} style={order(i)}>
                 <a
                   href={href}
+                  className="text-h2 uppercase"
                   onClick={() => {
                     const section = document.getElementById(href.slice(1));
                     if (!section) return;
@@ -48,7 +49,7 @@ export function Menu({
               </div>
             ))}
           </nav>
-          <div className={`${styles.item} ${styles.side}`} style={order(sections.length)}>
+          <div className={`${styles.item} ${styles.side} text-small font-medium`} style={order(sections.length)}>
             <small>Based in</small>
             <p>Dhaka, Bangladesh</p>
             {links.length > 0 && (

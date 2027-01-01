@@ -106,7 +106,7 @@ export function Header({
           <a href="#home" className={styles.brand} onClick={() => show(null)}>
             <span>Muhammad</span> <b>Rukon</b>
           </a>
-          <nav className={styles.plain} aria-label="Main">
+          <nav className={`${styles.plain} text-small font-medium`} aria-label="Main">
             {sections.map(([href, label]) => (
               <a key={href} href={href}>
                 {label}
@@ -117,7 +117,7 @@ export function Header({
             <a
               ref={talk}
               href={CONTACT}
-              className={styles.talk}
+              className={`${styles.talk} text-small font-semibold`}
               aria-haspopup="dialog"
               aria-expanded={layer === "contact"}
             >
