@@ -23,7 +23,7 @@ const words = (text: string, from: number) =>
     " ",
   ]);
 
-/** Two-tone heading: `title` in ink, then `muted` in grey, sharpening word by word. */
+/** Two-tone heading: `title` in ink, then `muted` in grey, rising word by word. */
 export function Heading({ title, muted }: { title: string; muted: string }) {
   return (
     <h2 data-reveal="words">

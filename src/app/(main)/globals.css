@@ -233,6 +233,7 @@
 /*
  * Motion. Put data-reveal on a wrapper, never on the element that has a hover effect.
  * Order siblings with style={{ "--i": n }}.
+ * No blur: a browser that has just started drops frames while it prepares one.
  * html.js: scripting is on, never removed (gate controls on it).
  * html.motion: hidden starting states; dropped if the reveal script is late, so they fade in.
  */
@@ -242,7 +243,7 @@
 }
 [data-reveal="lines"] {
   --step: 90ms;
-  transition: opacity 0.6s var(--ease) var(--d), filter 0.6s var(--ease) var(--d);
+  transition: opacity 0.6s var(--ease) var(--d), transform 0.6s var(--ease) var(--d);
 }
 [data-reveal="fade"] {
   transition: opacity 0.6s var(--ease) var(--d), transform 0.6s var(--ease) var(--d);
@@ -261,18 +262,17 @@
 }
 [data-reveal="words"] .word {
   display: inline-block;
-  transition: opacity 0.7s var(--ease), filter 0.7s var(--ease), transform 0.7s var(--ease);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
   transition-delay: calc(var(--i, 0) * 75ms);
 }
 
 html.motion [data-reveal="words"]:not([data-shown]) .word {
   opacity: 0;
-  filter: blur(16px);
-  transform: translateY(0.12em);
+  transform: translateY(0.25em);
 }
 html.motion [data-reveal="lines"]:not([data-shown]) {
   opacity: 0;
-  filter: blur(10px);
+  transform: translateY(8px);
 }
 html.motion [data-reveal="fade"]:not([data-shown]) {
   opacity: 0;
@@ -323,7 +323,6 @@ html.motion [data-reveal="rule"]:not([data-shown]) {
   }
   html.motion [data-reveal]:not([data-shown]),
   html.motion [data-reveal="words"]:not([data-shown]) .word {
-    filter: none;
     transform: none;
   }
   html.motion [data-reveal="rule"]:not([data-shown]) {
