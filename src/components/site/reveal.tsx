@@ -2,7 +2,44 @@
 
 import { useEffect } from "react";
 
+declare global {
+  interface Window {
+    /** Set by the inline script in the layout, which also uses them without this bundle. */
+    __reveal?: boolean;
+    __lift: () => void;
+    __lifted: Promise<void>;
+  }
+}
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
+
+const covered = () => document.documentElement.classList.contains("loading");
+
+/** Its rendered pictures are decoded and whatever it set as `ready` is done, or 3s have passed. */
+const loaded = (el: Element) => {
+  const images = el.matches("img") ? [el as HTMLImageElement] : [...el.querySelectorAll("img")];
+  const pending: unknown[] = images
+    .filter((img) => img.getClientRects().length)
+    .map((img) => img.decode());
+  pending.push((el as Element & { ready?: Promise<unknown> }).ready);
+  return Promise.race([Promise.allSettled(pending), wait(3000)]);
+};
+
+/** What the loader hides: pictures, the portrait's WebGL, and hydration until frames flow again. */
+const ready = async () => {
+  const hero = document.querySelector('[data-reveal="hero"]');
+  const fill = document.querySelector("[data-fill]")?.getAnimations()[0];
+  // the fill is also the least time it shows, so it never just flashes
+  await Promise.allSettled([hero && loaded(hero), fill?.finished]);
+  let last = await nextFrame();
+  for (let smooth = 0; smooth < 3 && covered(); ) {
+    const now = await nextFrame();
+    smooth = now - last < 50 ? smooth + 1 : 0;
+    last = now;
+  }
+};
 
 /** Mounted once. Marks every [data-reveal] element with data-shown the first time it is seen. */
 export function Reveal() {
@@ -14,12 +51,7 @@ export function Reveal() {
     const show = async (el: Element) => {
       io?.unobserve(el);
       // Never let a picture pop in after its entrance has started. Unrendered ones do not count.
-      const images = el.matches("img") ? [el as HTMLImageElement] : [...el.querySelectorAll("img")];
-      const pending: unknown[] = images
-        .filter((img) => img.getClientRects().length)
-        .map((img) => img.decode());
-      pending.push((el as Element & { ready?: Promise<unknown> }).ready);
-      await Promise.race([Promise.allSettled(pending), wait(3000)]);
+      await loaded(el);
       // The hero pictures enter 1.05s after its text began, however long they took.
       if (el.getAttribute("data-reveal") === "hero") {
         const text = el.closest("header")?.querySelector("h1")?.getAnimations()[0];
@@ -36,12 +68,17 @@ export function Reveal() {
     };
 
     // Waiting for fonts keeps a late font swap hidden.
-    Promise.race([document.fonts.ready, wait(1500)]).then(() => {
+    Promise.race([document.fonts.ready, wait(1500)]).then(async () => {
       if (stopped) return;
+      // Tells the inline script in the layout not to drop the hidden states.
+      window.__reveal = true;
+      if (covered()) {
+        await Promise.race([ready(), window.__lifted]);
+        if (stopped) return;
+        window.__lift();
+      }
       io = new IntersectionObserver(
         (entries) => {
-          // Tells the inline script in the layout not to drop the hidden states.
-          (window as Window & { __reveal?: boolean }).__reveal = true;
           entries.forEach((entry) => {
             const { boundingClientRect: box, intersectionRect: seen } = entry;
             const visible =

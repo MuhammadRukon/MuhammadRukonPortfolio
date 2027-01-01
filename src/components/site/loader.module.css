@@ -1,0 +1,119 @@
+/*
+ * Only transform, translate and opacity move, so it stays smooth while the main thread is busy.
+ * The coffee rises most of the way and waits there, rippling; lifting tops it up.
+ */
+.loader {
+  display: none;
+  position: fixed;
+  z-index: 40; /* above the header and both layers */
+  inset: 0;
+  place-items: center;
+  background: var(--bg);
+  touch-action: none;
+}
+:global(html:is(.loading, .lifting)) .loader {
+  display: grid;
+}
+.word {
+  position: relative;
+  width: clamp(200px, 56vw, 460px);
+  aspect-ratio: 3155 / 820;
+}
+.word > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--bg);
+}
+.pool {
+  position: absolute;
+  inset: 3% 1%; /* inside the plate, so its own edge never shows */
+  overflow: hidden;
+  background: #fff;
+}
+.coffee {
+  position: absolute;
+  inset: 0 0 -60%;
+  transform: translateY(18%);
+  animation: rise 0.45s var(--ease) backwards;
+}
+.coffee::after {
+  content: "";
+  position: absolute;
+  inset: 11% 0 0;
+  background: var(--o);
+}
+.coffee svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 12%;
+  fill: var(--o);
+  animation: ripple 1.4s linear infinite;
+}
+@keyframes rise {
+  from {
+    transform: translateY(66%);
+  }
+}
+@keyframes ripple {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* the liquid edge, below the screen until the cover moves; coffee trails the dark */
+.edge {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  height: 16vh;
+  transform-origin: top;
+  fill: var(--bg);
+}
+.edge path:first-child {
+  fill: var(--o);
+}
+
+:global(html.lifting) .loader {
+  pointer-events: none;
+  animation: lift 0.6s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+:global(html.lifting) .coffee {
+  translate: 0 -30%;
+  transition: translate 0.25s var(--ease);
+}
+:global(html.lifting) .edge {
+  animation: pull 0.6s ease-in-out;
+}
+@keyframes lift {
+  to {
+    transform: translateY(calc(-100% - 17vh));
+  }
+}
+@keyframes pull {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coffee,
+  .coffee svg {
+    animation: none;
+  }
+  :global(html.lifting) .loader {
+    animation: fade 0.2s linear forwards;
+  }
+  :global(html.lifting) .coffee {
+    transition: none;
+  }
+}
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}

@@ -314,7 +314,7 @@
 }
 
 /*
- * Load timeline, from first paint (the bundle is not needed):
+ * Load timeline, from first paint or from the loader lifting (the bundle is not needed):
  * 0s lines; text is counted from the font arriving: .5s name, .75s tagline by line, .8s ghost word; then 1.05s portrait and cards,
  * which also wait for their pictures (data-shown on .stage, --wait keeps them on the same clock).
  */
@@ -339,7 +339,10 @@
 .ghost {
   animation: stretch 0.9s var(--ease) 0.8s backwards;
 }
-/* held until the font is in (see index.tsx) */
+:global(html.loading) .grid :is(i, u) {
+  animation-play-state: paused;
+}
+/* held until the font is in and the loader lifts (see index.tsx) */
 :global(html.js:not(.fonts)) :is(.name, .who, .intro span, .ghost) {
   animation-play-state: paused;
 }

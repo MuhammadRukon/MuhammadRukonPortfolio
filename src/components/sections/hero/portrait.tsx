@@ -112,9 +112,31 @@ export function Portrait({
       me.src = fallback.photo;
       return both();
     });
-    // the entrance waits for this (see reveal.tsx)
+    const fit = (gl: WebGL2RenderingContext) => {
+      const scale = Math.min(devicePixelRatio || 1, 2);
+      const w = Math.round(face.clientWidth * scale);
+      const h = Math.round(face.clientHeight * scale);
+      if (canvas.width === w && canvas.height === h) return false;
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+      return true;
+    };
+
+    // Building the program and its first draw stall for a while: done here if the loader hides it.
+    let uniforms: ReturnType<typeof prepare> | undefined;
+    const warm = pair.then(() => {
+      if (!gl || signal.aborted || !document.documentElement.classList.contains("loading")) return;
+      uniforms = prepare(gl, toon, me, ar);
+      if (!uniforms) return;
+      fit(gl);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // waits for the GPU
+    });
+    warm.catch(() => {}); // handled where it is awaited
+    // the loader and the entrance wait for this (see reveal.tsx)
     const stage = face.closest<HTMLElement & { ready?: Promise<unknown> }>("[data-reveal]")!;
-    stage.ready = pair;
+    stage.ready = warm;
     const loaded = () => {
       if (signal.aborted) return;
       toons.forEach((img) => img.parentElement!.setAttribute("data-loaded", ""));
@@ -122,7 +144,7 @@ export function Portrait({
     pair.then(loaded, loaded);
 
     const start = async (gl: WebGL2RenderingContext) => {
-      // Building the program can stall a frame, so it waits until the portrait stands still.
+      // Without the loader, building the program waits until the portrait stands still.
       const settled = new Promise<void>((resolve) => {
         const check = () => {
           if ([entrance, face].every((el) => getComputedStyle(el).opacity === "1")) resolve();
@@ -130,10 +152,11 @@ export function Portrait({
         entrance.addEventListener("transitionend", check, { signal });
         check();
       });
-      await Promise.all([pair, settled]);
+      await Promise.all([warm, settled]);
       if (signal.aborted) return;
-      const uniforms = prepare(gl, toon, me, ar);
+      if (uniforms === undefined) uniforms = prepare(gl, toon, me, ar);
       if (!uniforms) return;
+      const { blobs: blobsAt, count, time } = uniforms;
 
       let trail: Blob[] = [];
       let head: { x: number; y: number } | null = null;
@@ -198,19 +221,11 @@ export function Portrait({
         });
         if (head && headRadius > 0.01) blobs.push(head.x, head.y, headRadius);
 
-        const scale = Math.min(devicePixelRatio || 1, 2);
-        const w = Math.round(face.clientWidth * scale);
-        const h = Math.round(face.clientHeight * scale);
-        if (canvas.width !== w || canvas.height !== h) {
-          canvas.width = w;
-          canvas.height = h;
-          gl.viewport(0, 0, w, h);
-          dirty = true;
-        }
+        if (fit(gl)) dirty = true;
         if (blobs.length || dirty) {
-          if (blobs.length) gl.uniform3fv(uniforms.blobs, blobs);
-          gl.uniform1i(uniforms.count, blobs.length / 3);
-          gl.uniform1f(uniforms.time, calm.matches ? 0 : now / 1000);
+          if (blobs.length) gl.uniform3fv(blobsAt, blobs);
+          gl.uniform1i(count, blobs.length / 3);
+          gl.uniform1f(time, calm.matches ? 0 : now / 1000);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           face.setAttribute("data-live", "");
           dirty = blobs.length > 0; // one more pass clears the last blob
