@@ -5,7 +5,6 @@ import { buildConfig } from "payload";
 import { Users } from "./src/collections/Users";
 import { Skills } from "./src/collections/Skills";
 import { Education } from "./src/collections/Education";
-import { Navigation } from "./src/globals/Navigation";
 import { Blogs } from "@/collections/Blogs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -17,6 +16,8 @@ import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { Media } from "@/collections/Media";
 import { Experience } from "@/collections/Experience";
 import { Projects } from "@/collections/Projects";
+import { Videos, videoUploadToken } from "@/collections/Videos";
+import { Messages } from "@/collections/Messages";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -36,13 +37,31 @@ export default buildConfig({
       },
       token: process.env.BLOB_READ_WRITE_TOKEN,
     }),
+    // Separate instance: videos go straight from the browser to Blob (past Vercel's body limit)
+    // and are served from the Blob address so seeking works. Images stay same-origin.
+    vercelBlobStorage({
+      collections: {
+        videos: { disablePayloadAccessControl: true },
+      },
+      clientUploads: true,
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+    }),
+    // Put the size and type limits on the video upload token (see videoUploadToken).
+    (config) => {
+      if (!process.env.BLOB_READ_WRITE_TOKEN) return config; // local disk, no token route
+      const route = config.endpoints?.find((e) => e.path === "/vercel-blob-client-upload-route");
+      // Fail loudly rather than lose the limits after a plugin upgrade.
+      if (!route) throw new Error("Video upload token route not found");
+      route.handler = videoUploadToken;
+      return config;
+    },
   ],
 
   // Define and configure your collections in this array
-  collections: [Users, Skills, Education, Blogs, Media, Experience, Projects],
+  collections: [Users, Skills, Education, Blogs, Media, Videos, Experience, Projects, Messages],
 
   //Define and configure globals (single documents)
-  globals: [Navigation, Home],
+  globals: [Home],
 
   admin: {
     user: "users",
@@ -77,7 +96,7 @@ export default buildConfig({
   },
 
   // white listed urls
-  cors: ["http://localhost:3000", "https://muhammadrukonsportfolio.netlify.app"],
+  cors: ["http://localhost:3000", "https://rukon-swe.vercel.app"],
 
   // Your Payload secret - should be a complex and secure string, unguessable
   secret: process.env.PAYLOAD_SECRET || "",

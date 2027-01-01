@@ -1,10 +1,15 @@
 import { CollectionConfig } from "payload";
 import { SkillType } from "@/enums";
+import { revalidateHome } from "@/hooks/revalidate";
 
 export const Skills: CollectionConfig = {
   slug: "skills",
   admin: {
     useAsTitle: "name",
+  },
+  hooks: {
+    afterChange: [revalidateHome],
+    afterDelete: [revalidateHome],
   },
   fields: [
     {
@@ -39,7 +44,7 @@ export const Skills: CollectionConfig = {
       name: "icon",
       type: "text",
       admin: {
-        description: "This should match an icon from @tabler/icons-react",
+        description: "Not shown on the site.",
       },
     },
   ],

@@ -1,0 +1,105 @@
+.menu {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: #0a0a0a;
+  color: #fff;
+  clip-path: inset(0 0 100% 0);
+  /* leaving: wait for the links to fade first */
+  transition: clip-path 0.35s var(--ease) 0.2s;
+}
+.menu[data-open] {
+  clip-path: inset(0);
+  transition-delay: 0s;
+}
+/* leaving: the page can already be used */
+.menu:not([data-open]) {
+  pointer-events: none;
+}
+.menu :focus-visible {
+  outline-color: #fff;
+}
+/* starts below the header, so nothing slides under its buttons */
+.scroll {
+  position: absolute;
+  inset: 72px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(#0000, #000 14px);
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: var(--s-48);
+  padding-block: 5vh var(--s-48);
+}
+.item {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+  transition-delay: calc((5 - var(--i)) * 50ms);
+}
+.menu[data-open] .item {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.45s;
+  transition-delay: calc(0.2s + var(--i) * 50ms);
+}
+.big a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--s-8);
+  font-size: clamp(40px, 40px + 44 * var(--f), 84px); /* larger than the other headings */
+}
+.big a::after {
+  content: "+";
+  content: "+" / "";
+  font-size: 0.6em;
+  font-weight: 400;
+}
+.big a:hover,
+.side a:hover {
+  color: var(--o);
+}
+.side small {
+  color: var(--mid);
+}
+.side p {
+  margin: var(--s-4) 0 var(--s-24);
+}
+.side li a {
+  display: block;
+  padding: var(--s-8) 0;
+}
+@media (max-width: 700px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu[data-open] {
+    clip-path: none;
+    transition: opacity 0.2s linear;
+  }
+  .menu {
+    opacity: 0;
+  }
+  .menu[data-open] {
+    opacity: 1;
+  }
+  .item,
+  .menu[data-open] .item {
+    transform: none;
+    transition: opacity 0.2s linear;
+  }
+}

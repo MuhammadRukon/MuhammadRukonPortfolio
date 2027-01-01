@@ -1,0 +1,341 @@
+.section {
+  isolation: isolate;
+}
+.frame {
+  position: relative;
+}
+/* the hero's hairlines, the full height of the section */
+.frame::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: calc(-1 * var(--section)) 0;
+  border-inline: 1px solid #ffffff1f;
+  pointer-events: none;
+}
+/* above the phone's bar, which reaches up behind it */
+.heading {
+  position: relative;
+  z-index: 2;
+}
+
+/* Base: the phone, and every size without scripts. The line runs down the left edge. */
+.timeline {
+  --tip: 0.6;
+  --indent: 32px;
+  --room: calc(100cqw - var(--indent));
+  --name: min(124px, var(--room) / var(--widest)); /* the longest name always fits */
+  --year: clamp(44px, 24vw - 28px, 96px);
+  position: relative;
+  container-type: inline-size;
+}
+.rule {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  height: 1px;
+  background: #ffffff26;
+}
+.rule::before,
+.rule::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: calc(50% - 50cqw - 5px);
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(#fff, #fff) 50% / 1px 100% no-repeat,
+    linear-gradient(#fff, #fff) 50% / 100% 1px no-repeat;
+}
+.rule::after {
+  left: calc(50% + 50cqw - 6px);
+}
+.rule + .rule {
+  top: auto;
+  bottom: 0;
+}
+.line {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: #ffffff33;
+}
+.line i {
+  position: absolute;
+  inset: 0;
+  background: var(--o);
+  transform-origin: top;
+}
+:global(html.js) .line i {
+  transform: scaleY(0); /* until the script places it */
+}
+.side {
+  display: none;
+}
+
+.list {
+  padding-block: var(--s-48);
+}
+.entry {
+  --first: calc(0.82 * var(--name)); /* height of its first line */
+  position: relative;
+  padding-left: var(--indent);
+}
+.entry + .entry {
+  margin-top: clamp(88px, 17svh, 168px);
+}
+.entry[data-degree] {
+  --first: calc(1.05 * var(--text-title));
+}
+.dot {
+  position: absolute;
+  top: calc(var(--first) / 2 - 8px);
+  left: -7px;
+  width: 16px;
+  height: 16px;
+  background: #000;
+  box-shadow: inset 0 0 0 2px #ffffff80;
+}
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--o);
+}
+.entry h3 {
+  margin-left: -0.05em;
+  font-size: var(--name);
+  font-weight: 800;
+  letter-spacing: var(--tracking-display);
+  line-height: 0.82;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+}
+/* a degree is a sentence, and "BSc" keeps its case */
+.entry[data-degree] h3 {
+  margin-left: -0.03em;
+  font-size: var(--text-title);
+  font-weight: var(--text-title--font-weight);
+  letter-spacing: var(--text-title--letter-spacing);
+  line-height: var(--text-title--line-height);
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-24);
+  margin-top: var(--s-16);
+  color: var(--mid);
+}
+.where small {
+  color: var(--mid);
+}
+.points {
+  display: grid;
+  gap: var(--s-12);
+  max-width: 34em;
+  margin-top: var(--s-24);
+  padding-right: var(--s-16); /* clear of the hairline */
+}
+.points strong {
+  color: var(--o);
+  font-weight: 700;
+}
+.points [data-short] {
+  white-space: nowrap;
+}
+
+/* the year, for a browser that can roll it */
+:global(html.js) .side {
+  position: sticky;
+  z-index: 1;
+  top: 72px;
+  display: block;
+  margin-inline: calc(50% - 50vw);
+  padding: var(--s-16) calc(50vw - 50%) var(--s-12);
+  background: #000;
+  border-bottom: 1px solid #ffffff26;
+}
+/* solid up behind the header as well, which is see-through */
+:global(html.js) .side::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 72px;
+  background: inherit;
+}
+.now {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-12);
+}
+.period {
+  order: 1;
+  align-items: end;
+  padding-bottom: var(--s-4);
+  color: var(--mid);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  text-align: right;
+}
+.swap {
+  display: grid;
+}
+.swap > * {
+  grid-area: 1 / 1;
+}
+.where {
+  display: none;
+}
+/* the ones before it wait above, the ones after it below */
+.swap > :not([data-active]) {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+.swap > [data-active] ~ * {
+  transform: translateY(12px);
+}
+.year {
+  display: flex;
+  flex: none;
+  height: 0.9em;
+  margin-left: -0.05em;
+  overflow-y: clip;
+  font-size: var(--year);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display);
+  line-height: 0.9;
+}
+.year > span {
+  height: max-content;
+  transform: translateY(calc(var(--n) * -10%));
+}
+.year > span::before {
+  content: "0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9";
+  white-space: pre;
+}
+.year > :last-child {
+  color: var(--o);
+}
+/* the bar or the column has these; the place stays on a phone, whose bar has no room for it */
+:global(html.js) .when > :first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 701px) {
+  :global(html.js) .timeline {
+    --tip: 0.5;
+    --indent: clamp(32px, 4.6cqw, 56px);
+    --room: calc(50cqw - var(--indent));
+    --year: min(236px, 19cqw, 34svh);
+    --tall: calc(var(--year) + 176px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  :global(html.js) .line {
+    left: 50%;
+  }
+  :global(html.js) .side {
+    top: max(84px, 50svh - var(--tall) / 2);
+    align-self: start;
+    height: var(--tall);
+    margin: var(--s-64) 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  :global(html.js) .side::before {
+    content: none;
+  }
+  .now {
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+  }
+  .period,
+  .where {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+  .period {
+    order: 0;
+    padding: 0;
+    text-align: left;
+  }
+  .where {
+    display: grid;
+  }
+  .where small {
+    display: block;
+    font: inherit;
+  }
+  .where small::first-letter {
+    text-transform: uppercase;
+  }
+  :global(html.js) .list {
+    grid-column: 2;
+    padding-block: var(--s-64);
+  }
+  /* the year is still beside the last one for a while after it lights up */
+  :global(html.js) .entry:last-child {
+    min-height: calc(var(--tall) / 2 + 24svh);
+  }
+  :global(html.js) .when {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .points {
+    margin-top: var(--s-32);
+  }
+}
+
+:global(html.js) .entry[data-active] ~ .entry .dot::after {
+  transform: scale(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .timeline[data-live] .entry:not([data-active]) h3 {
+    opacity: 0.36;
+    transform: scale(0.89);
+  }
+  .timeline[data-live] .entry:not([data-active]) :is(.points, .when) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  /* on a phone they pass close under the bar, perhaps still being read */
+  @media (max-width: 700px) {
+    .timeline[data-live] .entry:not([data-active]):not([data-active] ~ *) :is(.points, .when) {
+      opacity: 0.4;
+      transform: none;
+    }
+  }
+  .entry h3,
+  .points,
+  .when,
+  .dot::after {
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  }
+  .swap > * {
+    transition: opacity 0.2s linear, transform 0.2s linear;
+  }
+  .swap > [data-active] {
+    transition: opacity 0.45s var(--ease) 0.15s, transform 0.45s var(--ease) 0.15s;
+  }
+  .year > span {
+    transition: transform 0.9s var(--ease);
+  }
+}

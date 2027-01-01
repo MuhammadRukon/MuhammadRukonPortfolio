@@ -1,0 +1,81 @@
+/*
+ * The box is exactly as tall as the capitals (.72em), plus a little air for the canvas.
+ * Inside it: white letters on black, with the canvas multiplied on top, so coffee shows only in the
+ * letters. The whole is then screened onto the page, which makes its black see-through. Between it
+ * and the coloured ground there must be no element with its own stacking context, which in some
+ * browsers includes a size container.
+ */
+.liquid {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* the font's own line is taller and would catch clicks meant for what is above */
+  width: fit-content;
+  margin: -0.04em -0.06em -0.04em -0.1em; /* the first letter's own space hangs outside */
+  padding: 0.04em 0.06em;
+  background: #000;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: 0.72;
+  white-space: nowrap;
+  mix-blend-mode: screen;
+}
+.liquid canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+/* still version: no scripting, reduced motion or no WebGL */
+.liquid [data-count-live] {
+  /* the background has to reach past the last letter, which tight spacing leaves hanging out */
+  margin-right: -0.08em;
+  padding-right: 0.08em;
+}
+.liquid[style] [data-count-live] {
+  background: linear-gradient(to top, var(--o) calc(var(--level) * 100%), #fff 0);
+  background-clip: text;
+  color: transparent;
+}
+:global(html.motion) .liquid[style]:not([data-dry]) [data-count-live],
+.liquid[data-live] [data-count-live] {
+  background: none;
+  color: inherit;
+}
+
+.glow {
+  --w: max(1300px, 110vw);
+  position: absolute;
+  z-index: -1;
+  opacity: var(--glow, 1);
+  top: 50%;
+  left: 50%;
+  width: var(--w);
+  aspect-ratio: 1.5;
+  margin: calc(var(--w) / -3) 0 0 calc(var(--w) / -2);
+  background: radial-gradient(
+    closest-side,
+    #7f5233,
+    #6b442ad9 25%,
+    #432a1999 52%,
+    #170f0a66 80%,
+    #0000
+  );
+  transition: translate 1.1s var(--ease);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid[style]:not([data-live]) [data-count-live] {
+    background: linear-gradient(to top, var(--o) calc(var(--level) * 100%), #fff 0);
+    background-clip: text;
+    color: transparent;
+  }
+  .glow {
+    translate: none !important;
+    transition: none;
+  }
+}

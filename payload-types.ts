@@ -72,8 +72,10 @@ export interface Config {
     education: Education;
     blogs: Blog;
     media: Media;
+    videos: Video;
     experience: Experience;
     project: Project;
+    messages: Message;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,8 +88,10 @@ export interface Config {
     education: EducationSelect<false> | EducationSelect<true>;
     blogs: BlogsSelect<false> | BlogsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
     experience: ExperienceSelect<false> | ExperienceSelect<true>;
     project: ProjectSelect<false> | ProjectSelect<true>;
+    messages: MessagesSelect<false> | MessagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -97,11 +101,9 @@ export interface Config {
     defaultIDType: string;
   };
   globals: {
-    nav: Nav;
     home: Home;
   };
   globalsSelect: {
-    nav: NavSelect<false> | NavSelect<true>;
     home: HomeSelect<false> | HomeSelect<true>;
   };
   locale: 'en' | 'bn-BD';
@@ -164,7 +166,7 @@ export interface Skill {
   name: string;
   type: 'language' | 'frontend' | 'backend' | 'others';
   /**
-   * This should match an icon from @tabler/icons-react
+   * Not shown on the site.
    */
   icon?: string | null;
   updatedAt: string;
@@ -182,6 +184,12 @@ export interface Education {
     point?: string | null;
     id?: string | null;
   }[];
+  school?: string | null;
+  years?: string | null;
+  /**
+   * Records without an order stay off the page
+   */
+  order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -237,6 +245,27 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * MP4 or WebM, 50 MB at most. Give each file a new name.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: string;
+  caption?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experience".
  */
@@ -250,6 +279,17 @@ export interface Experience {
     point?: string | null;
     id?: string | null;
   }[];
+  company?: string | null;
+  /**
+   * Short bullets. Put **two asterisks** on each side of a key fact to show it in coffee.
+   */
+  highlights?:
+    | {
+        point?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -266,6 +306,42 @@ export interface Project {
     point?: string | null;
     id?: string | null;
   }[];
+  category?: string | null;
+  blurb?: string | null;
+  image?: (string | null) | Media;
+  /**
+   * Shown when there is no image
+   */
+  figure?: string | null;
+  /**
+   * Shown when there is no image
+   */
+  figureLabel?: string | null;
+  tileColor?: string | null;
+  order?: number | null;
+  /**
+   * Show this card in the hero
+   */
+  featured?: boolean | null;
+  /**
+   * Keep this project off the page
+   */
+  hidden?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  emailed?: boolean | null;
+  emailClaimed?: boolean | null;
+  senderHash: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -314,12 +390,20 @@ export interface PayloadLockedDocument {
         value: string | Media;
       } | null)
     | ({
+        relationTo: 'videos';
+        value: string | Video;
+      } | null)
+    | ({
         relationTo: 'experience';
         value: string | Experience;
       } | null)
     | ({
         relationTo: 'project';
         value: string | Project;
+      } | null)
+    | ({
+        relationTo: 'messages';
+        value: string | Message;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -409,6 +493,9 @@ export interface EducationSelect<T extends boolean = true> {
         point?: T;
         id?: T;
       };
+  school?: T;
+  years?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -446,6 +533,24 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  caption?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experience_select".
  */
 export interface ExperienceSelect<T extends boolean = true> {
@@ -459,6 +564,14 @@ export interface ExperienceSelect<T extends boolean = true> {
         point?: T;
         id?: T;
       };
+  company?: T;
+  highlights?:
+    | T
+    | {
+        point?: T;
+        id?: T;
+      };
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -476,6 +589,29 @@ export interface ProjectSelect<T extends boolean = true> {
         point?: T;
         id?: T;
       };
+  category?: T;
+  blurb?: T;
+  image?: T;
+  figure?: T;
+  figureLabel?: T;
+  tileColor?: T;
+  order?: T;
+  featured?: T;
+  hidden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages_select".
+ */
+export interface MessagesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  message?: T;
+  emailed?: T;
+  emailClaimed?: T;
+  senderHash?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -521,21 +657,6 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "nav".
- */
-export interface Nav {
-  id: string;
-  items: {
-    title: string;
-    icon?: string | null;
-    href: string;
-    id?: string | null;
-  }[];
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
  */
 export interface Home {
@@ -554,25 +675,30 @@ export interface Home {
       }[]
     | null;
   resume?: (string | null) | Media;
+  intro?: string | null;
+  about?: string | null;
+  /**
+   * Transparent background, same frame size, faces lined up.
+   */
+  portraitCartoon?: (string | null) | Media;
+  /**
+   * Transparent background, same frame size, faces lined up.
+   */
+  portraitPhoto?: (string | null) | Media;
+  stats?:
+    | {
+        number?: number | null;
+        suffix?: string | null;
+        label?: string | null;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  videoPhotos?: (string | null) | Video;
+  videoFootball?: (string | null) | Video;
+  videoGames?: (string | null) | Video;
   updatedAt?: string | null;
   createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "nav_select".
- */
-export interface NavSelect<T extends boolean = true> {
-  items?:
-    | T
-    | {
-        title?: T;
-        icon?: T;
-        href?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -595,6 +721,22 @@ export interface HomeSelect<T extends boolean = true> {
         id?: T;
       };
   resume?: T;
+  intro?: T;
+  about?: T;
+  portraitCartoon?: T;
+  portraitPhoto?: T;
+  stats?:
+    | T
+    | {
+        number?: T;
+        suffix?: T;
+        label?: T;
+        note?: T;
+        id?: T;
+      };
+  videoPhotos?: T;
+  videoFootball?: T;
+  videoGames?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

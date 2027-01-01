@@ -1,0 +1,194 @@
+.about {
+  overflow-x: clip;
+}
+.top {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: var(--s-32) var(--s-64);
+  align-items: end;
+}
+.title {
+  margin-top: var(--s-16);
+}
+
+/* the hero's ground again: faint warm light, thin lines and crosses */
+.stage {
+  --glow: 0.28;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: clip;
+  background: var(--bg); /* the figures blend with it */
+  margin-block: var(--head) var(--section);
+}
+/* the light melts into the page above and below */
+.stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(var(--bg), #0000 30% 70%, var(--bg));
+}
+.stats {
+  --col: min(1240px, 100cqw - var(--gutter)); /* the width .w gives it */
+  --pad: clamp(0px, 2.6vw, 32px);
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+}
+.stat {
+  position: relative;
+  padding: clamp(32px, 4vw, 64px) 0 clamp(32px, 3.4vw, 48px) var(--pad);
+}
+.stat strong {
+  display: block;
+  width: fit-content;
+  /* .68em is the average figure, with room for an M or a % */
+  font-size: calc(
+    (var(--col) / var(--columns) - var(--pad)) * 0.94 / var(--length) / 0.68
+  );
+}
+.stat p {
+  max-width: 24em;
+  margin-top: var(--s-24);
+  color: var(--soft);
+}
+.stat b {
+  display: block;
+  margin-bottom: var(--s-4);
+  color: var(--ink);
+}
+/* the first figure has a row to itself, its words beside it */
+.stat:first-child {
+  grid-column: 1 / -1;
+  padding-left: 0;
+}
+.stat:first-child strong {
+  font-size: min(var(--col) * 0.66 / var(--length) / 0.68, 440px);
+}
+.line {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: #ffffff26;
+}
+.cross {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  translate: -5px -5px;
+  background:
+    linear-gradient(#fff, #fff) 50% / 1px 100% no-repeat,
+    linear-gradient(#fff, #fff) 50% / 100% 1px no-repeat;
+}
+.stat > .line {
+  right: -50vw;
+  left: -50vw;
+  /* its left end is off screen, where it would never be seen to start */
+  transform-origin: center;
+}
+
+@media (min-width: 1001px) {
+  .stat:first-child {
+    display: grid;
+    grid-template-columns: 1fr 24%;
+    gap: var(--s-32);
+    align-items: end;
+  }
+  .stat:first-child p {
+    margin: 0;
+  }
+  /* upright line between two figures */
+  .stat:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background: linear-gradient(#ffffff26 60%, #fff0);
+  }
+}
+
+.skills {
+  display: grid;
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 4fr;
+  gap: var(--s-16) var(--s-24);
+  padding-block: clamp(24px, 2.6vw, 32px);
+}
+.label {
+  display: block;
+}
+.row dd {
+  container-type: inline-size;
+}
+.names {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  color: #c6c6c6;
+}
+.names > span:not(:last-child)::after {
+  content: "";
+  display: inline-block;
+  width: 0.16em;
+  height: 0.16em;
+  margin: 0 0.32em 0.2em;
+  background: var(--o);
+}
+
+@media (max-width: 1000px) {
+  .top {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .stats {
+    --pad: 0px;
+    grid-template-columns: 1fr;
+  }
+  .stat:nth-child(n) strong {
+    font-size: calc(var(--col) * 0.94 / var(--length) / 0.68);
+  }
+}
+@media (max-width: 700px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*
+ * Page scroll carries each line from one side of the column to the other, every second one the
+ * opposite way. A line never leaves the column, so it can be read at any moment.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :global(html.js) .names {
+      animation: drift linear both;
+      animation-timeline: view(block);
+    }
+    :global(html.js) .names:nth-child(even) {
+      animation-direction: reverse;
+    }
+  }
+}
+@keyframes drift {
+  from {
+    transform: none;
+    color: var(--mid);
+  }
+  50% {
+    color: var(--ink);
+  }
+  to {
+    transform: translateX(calc(100cqw - 100%));
+    color: var(--mid);
+  }
+}

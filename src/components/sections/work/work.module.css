@@ -1,0 +1,360 @@
+/* Without scripting or with reduced motion: a plain list. The wall replaces it further down. */
+.section {
+  --clear: 92px; /* kept free for the fixed site header */
+  padding-bottom: var(--section);
+  scroll-margin-top: var(--clear);
+}
+.view {
+  width: min(1240px, 100% - var(--gutter));
+  margin-inline: auto;
+}
+.ring {
+  display: grid;
+  gap: clamp(48px, 6vw, 96px);
+}
+.card {
+  display: grid;
+  grid-template: "pic meta" auto "pic name" auto "pic blurb" 1fr / 1.1fr 1fr;
+  column-gap: clamp(24px, 4vw, 64px);
+}
+.meta {
+  grid-area: meta;
+}
+.meta b {
+  color: var(--ot);
+  font-weight: inherit;
+}
+.name {
+  grid-area: name;
+  margin: var(--s-8) 0 var(--s-16);
+}
+.name i {
+  font-style: normal;
+}
+.name br,
+.mirror {
+  display: none;
+}
+.blurb {
+  grid-area: blurb;
+  max-width: 46ch;
+  color: var(--soft);
+}
+.pic {
+  grid-area: pic;
+  aspect-ratio: 1.6;
+}
+
+.face {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+}
+.face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: opacity 0.6s var(--ease);
+}
+:global(html.motion) .face img:not([data-loaded]),
+.face img[data-wait]:not([data-loaded]) {
+  opacity: 0;
+}
+.figure {
+  position: absolute;
+  inset: auto 6% 7%;
+  font-size: max(14px, 4cqw);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.figure b {
+  display: block;
+  margin-bottom: 0.06em;
+  overflow-wrap: anywhere;
+  font-size: 27cqw;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: var(--tracking-display);
+}
+/* neither picture nor figure */
+.figure b[data-word] {
+  font-size: 15cqw;
+}
+
+@media (max-width: 700px) {
+  .card {
+    grid-template: "pic" "meta" "name" "blurb" / 1fr;
+  }
+  .meta {
+    margin-top: var(--s-16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face img {
+    transition: opacity 0.2s linear;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) .section {
+    /* top of the stage to under the heading */
+    --top: calc(var(--clear) + var(--text-h2));
+    --rest: calc(100svh - var(--top));
+    --group: 76vw;
+    --gap: 9vw;
+    --w: min(37vw, var(--rest) * 0.58 * 1.6);
+    --h: calc(var(--w) / 1.6);
+    --y: calc(var(--top) + (var(--rest) - var(--h)) * 0.42);
+    height: calc(100svh + var(--travels) * 75svh);
+    padding: 0;
+    scroll-margin-top: 0;
+  }
+  :global(html.js) .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    isolation: isolate;
+  }
+  /* the floor, its far edge curved like the wall that stands on it */
+  :global(html.js) .stage::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--y) + var(--h) + 4px) -50% auto;
+    height: calc(100svh - var(--y) - var(--h) - 4px);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    /* its sides fade under the ground colour: a mask on a curve this big stalls the first drawing */
+    background:
+      linear-gradient(90deg, var(--bg) 22%, #0c0c0c00 42% 58%, var(--bg) 78%),
+      linear-gradient(#1a1a1a, var(--bg) 78%);
+  }
+  :global(html.js) .heading {
+    padding-top: var(--clear);
+  }
+  :global(html.js) .heading > * {
+    margin-bottom: 0;
+  }
+  :global(html.js) .view {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    margin: 0;
+    perspective: 97vw;
+    /* eye level above the cards: what comes nearer also comes down, as on a real floor */
+    perspective-origin: 50% calc(var(--y) - var(--h) * 0.34);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.7s var(--ease);
+  }
+  :global(html.js) .view[data-ready] {
+    opacity: 1;
+  }
+  :global(html.js) .ring,
+  :global(html.js) .item,
+  :global(html.js) .card,
+  :global(html.js) .name {
+    display: block;
+    position: absolute;
+    transform-style: preserve-3d;
+  }
+  :global(html.js) .ring {
+    inset: 0;
+    will-change: transform;
+  }
+  :global(html.js) .item {
+    left: 50%;
+    width: calc(var(--group) + var(--gap));
+    height: 100%;
+    margin-left: calc((var(--group) + var(--gap)) / -2);
+    transform: rotateY(var(--turn, 0rad));
+  }
+  :global(html.js) .card {
+    --font: min(11.5vw, 100vw / var(--chars), var(--h) * 0.94 / var(--lines));
+    top: var(--y);
+    left: calc(var(--gap) / 2);
+    width: var(--group);
+    height: var(--h);
+    outline: none;
+  }
+  :global(html.js) .card > [data-bend],
+  :global(html.js) .name i {
+    transform: var(--bend);
+    transition: none;
+  }
+  :global(html.js) .card [data-away] {
+    visibility: hidden;
+  }
+  :global(html.js) .card > [data-bend] {
+    position: absolute;
+  }
+  :global(html.js) .item:not([data-near]) img {
+    display: none;
+  }
+
+  :global(html.js) .meta,
+  :global(html.js) .blurb {
+    bottom: calc(100% + var(--s-16));
+    margin: 0;
+    opacity: calc(0.12 + 0.88 * var(--light, 1));
+  }
+  :global(html.js) .meta {
+    left: 0;
+    white-space: nowrap;
+  }
+  :global(html.js) .blurb {
+    right: 0;
+    max-width: min(70ch, var(--group) - 150px);
+    text-align: right;
+  }
+
+  :global(html.js) .name {
+    right: calc(var(--w) - var(--font) * 0.3);
+    bottom: 50%;
+    margin: 0;
+    translate: 0 50%;
+    font-size: var(--font);
+    font-weight: 600;
+    line-height: 0.92;
+    letter-spacing: var(--tracking-display);
+    white-space: nowrap;
+  }
+  :global(html.js) .name br {
+    display: inline;
+  }
+  :global(html.js) .name i {
+    display: inline-block;
+    color: color-mix(in srgb, var(--ink) 88%, var(--o));
+    opacity: calc(0.14 + 0.86 * var(--light, 1));
+  }
+
+  :global(html.js) .pic,
+  :global(html.js) .mirror {
+    display: block;
+    right: 0;
+    width: var(--w);
+    height: var(--h);
+    aspect-ratio: auto;
+  }
+  :global(html.js) .pic {
+    top: 0;
+    pointer-events: auto;
+  }
+  :global(html.js) .pic::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: calc(0.3 - 0.3 * var(--light, 1));
+  }
+  :global(html.js) .card:focus-visible .pic {
+    outline: 3px solid var(--o);
+    outline-offset: 4px;
+  }
+  :global(html.js) .mirror {
+    top: calc(100% + var(--h) * 0.07);
+    opacity: 0.2;
+    mask-image: linear-gradient(#000, #0000 58%);
+  }
+  :global(html.js) .mirror .face {
+    transform: scaleY(-1);
+  }
+
+  /* every other project stands the other way round */
+  :global(html.js) .item:nth-child(even) .pic,
+  :global(html.js) .item:nth-child(even) .mirror {
+    right: auto;
+    left: 0;
+  }
+  :global(html.js) .item:nth-child(even) .name {
+    right: auto;
+    left: calc(var(--w) - var(--font) * 0.3);
+  }
+
+  @media (max-width: 1000px) {
+    :global(html.js) .section {
+      --group: 82vw;
+      --w: min(46vw, var(--rest) * 0.58 * 1.6);
+    }
+  }
+
+  /* phones on their side */
+  @media (max-height: 480px) {
+    :global(html.js) .section {
+      --h: calc(var(--rest) * 0.52);
+      --w: calc(var(--h) * 1.6);
+      --y: calc(var(--top) + 48px);
+    }
+    :global(html.js) .meta,
+    :global(html.js) .blurb {
+      bottom: calc(100% + var(--s-8));
+      font-size: var(--text-label);
+      line-height: var(--text-label--line-height);
+    }
+  }
+
+  /* phones and upright tablets: a gentler curve, the name above the card instead of beside it */
+  @media (max-width: 700px), (max-width: 1000px) and (orientation: portrait) {
+    :global(html.js) .section {
+      --chip-row: 42px; /* the chip and the gap under it */
+      --top: calc(var(--clear) + var(--chip-row) + var(--text-h2));
+      --group: 80vw;
+      --gap: 14vw;
+      --w: min(80vw, var(--rest) * 0.42 * 1.6);
+      --y: calc(var(--top) + (var(--rest) - var(--h)) * 0.56);
+      height: calc(100svh + var(--travels) * 62svh);
+    }
+    :global(html.js) .card {
+      --font: min(17vw, 140vw / var(--chars), var(--rest) * 0.11);
+      /* how far the name stands out above the card */
+      --rise: calc(var(--font) * (0.92 * var(--lines) - 0.24));
+    }
+    :global(html.js) .view {
+      perspective: 180vw;
+    }
+    :global(html.js) .item:nth-child(n) .pic,
+    :global(html.js) .item:nth-child(n) .mirror {
+      right: auto;
+      left: calc((var(--group) - var(--w)) / 2);
+    }
+    :global(html.js) .item:nth-child(n) .name {
+      right: auto;
+      left: 0;
+      bottom: calc(100% - var(--font) * 0.24);
+      translate: none;
+    }
+    :global(html.js) .meta {
+      bottom: calc(100% + var(--rise) + 2lh + var(--s-4));
+    }
+    :global(html.js) .blurb {
+      right: auto;
+      left: 0;
+      bottom: auto;
+      top: calc(var(--rise) * -1 - 2lh);
+      width: 100%;
+      max-width: none;
+      /* there is room for two lines and no more */
+      font-size: min(3.85vw, var(--text-small));
+      line-height: var(--text-small--line-height);
+      text-align: left;
+    }
+  }
+
+  /* no room for the chip over the heading */
+  @media (max-width: 700px) and (max-height: 640px) {
+    :global(html.js) .section {
+      --chip-row: 0px;
+    }
+    :global(html.js) .heading > * {
+      display: block;
+    }
+    :global(html.js) .heading > * > :first-child {
+      display: none;
+    }
+  }
+}

@@ -1,131 +1,349 @@
 @import "tailwindcss";
-/* @import "tw-animate-css"; */
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * Type scale, phone (390px) to desktop (1440px); --f runs from 0 to 1 between the two.
+ * Each one is a class (text-small) that sets size, line height, tracking and weight together.
+ * Body is the default; font-medium or font-semibold changes only the weight.
+ */
+@theme static {
+  --tracking-display: -0.05em;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --text-h2: min(10.3vw, clamp(40px, 40px + 32 * var(--f), 72px)); /* vw: under 390px */
+  --text-h2--line-height: 1;
+  --text-h2--letter-spacing: -0.04em;
+  --text-h2--font-weight: 700;
+
+  --text-title: clamp(32px, 32px + 28 * var(--f), 60px);
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.035em;
+  --text-title--font-weight: 700;
+
+  --text-skill: min(5.9vw, clamp(22px, 22px + 18 * var(--f), 40px)); /* vw: under 390px */
+  --text-skill--line-height: 1.25;
+  --text-skill--letter-spacing: -0.025em;
+  --text-skill--font-weight: 500;
+
+  --text-subtitle: clamp(22px, 22px + 6 * var(--f), 28px);
+  --text-subtitle--line-height: 1.2;
+  --text-subtitle--letter-spacing: -0.02em;
+  --text-subtitle--font-weight: 600;
+
+  --text-lead: clamp(19px, 19px + 3 * var(--f), 22px);
+  --text-lead--line-height: 1.45;
+  --text-lead--font-weight: 400;
+
+  --text-body: clamp(17px, 17px + var(--f), 18px);
+  --text-body--line-height: 1.55;
+  --text-body--font-weight: 400;
+
+  --text-small: clamp(15px, 15px + var(--f), 16px);
+  --text-small--line-height: 1.45;
+  --text-small--font-weight: 400;
+
+  --text-label: 14px;
+  --text-label--line-height: 1.3;
+  --text-label--font-weight: 500;
 }
 
+/* colour tokens: the site is always dark */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  color-scheme: dark;
+  --o: #c4956a;
+  --on-o: #000;
+  --ot: #d3a57b;
+  --bg: #0c0c0c;
+  --card: #191919;
+  --ink: #fff;
+  --mid: #9b9b9b;
+  --soft: #e2d8ce; /* second to --ink where --mid is too dark: 4.5:1 on the brown light */
+  --chip: #2a2a2a;
+  --line: #2b2b2b;
+  --band: #000;
+  --fade: #0c0c0c;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --f: calc((100vw - 390px) / 1050);
+  /* spacing: these steps, and three that grow with the screen */
+  --s-4: 4px;
+  --s-8: 8px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-24: 24px;
+  --s-32: 32px;
+  --s-48: 48px;
+  --s-64: 64px;
+  --gutter: clamp(48px, 12vw, 300px); /* both side margins together */
+  --section: clamp(64px, 64px + 32 * var(--f), 96px); /* above and below a section */
+  --head: clamp(40px, 40px + 24 * var(--f), 64px); /* heading to content */
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px; /* clear of the fixed header */
+  }
+  /* the menu or the contact panel is open; --bar is the width of the scrollbar this removes */
+  html[data-locked] {
+    overflow: hidden;
+  }
+  /* the loader is up; the scrollbar's room is kept, so nothing shifts when it comes back, which
+     it does while the name leaves: a whole new layout is too much for the frame that lifts it.
+     Not for a link to the contact panel, which measures the scrollbar and locks the page itself */
+  html.loading:not(.out, .to-contact) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  html[data-locked] body {
+    padding-right: var(--bar);
   }
   body {
-    @apply bg-background text-foreground;
+    background: var(--bg);
+    color: var(--ink);
+    @apply text-body;
+    text-wrap: pretty; /* no single word on a last line */
+    overflow-x: clip;
+  }
+  h2 {
+    @apply text-h2 uppercase;
+  }
+  h2 em {
+    display: inline-block; /* a phrase that breaks only when it has to */
+    font-style: normal;
+    color: var(--mid);
+  }
+  small {
+    @apply text-small;
+  }
+  a {
+    transition: color 0.25s;
+  }
+  :focus-visible {
+    outline: 3px solid var(--o);
+    outline-offset: 3px;
+  }
+  /* a section the menu has moved focus to */
+  :is(header, section)[tabindex="-1"]:focus {
+    outline: none;
   }
 }
 
-* {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* shared pieces */
+@layer components {
+  .w {
+    width: min(1240px, 100% - var(--gutter));
+    margin-inline: auto;
+  }
+  .sec {
+    padding-block: var(--section);
+  }
+  .head {
+    display: grid;
+    grid-template-columns: 1fr 4fr;
+    gap: var(--s-16) var(--s-24);
+    margin-bottom: var(--head);
+    align-items: start;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    @apply text-label;
+    gap: var(--s-8);
+    background: var(--chip);
+    padding: var(--s-4) var(--s-12);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .star {
+    width: 13px;
+    height: 13px;
+    color: var(--o);
+    flex: none;
+  }
+  .band {
+    background: var(--band);
+    color: #fff;
+  }
+  .band .chip {
+    background: #242424;
+    color: #fff;
+  }
+
+  /* button whose accent spreads from the arrow square over the whole button */
+  .go {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-32);
+    min-height: 48px;
+    padding: 5px 6px 5px var(--s-16);
+    background: var(--chip);
+    border: 0;
+    border-left: 3px solid var(--o);
+    @apply text-small font-semibold uppercase;
+    cursor: pointer;
+    transition: color 0.35s var(--ease);
+  }
+  .go::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--o);
+    clip-path: inset(6px 6px 6px calc(100% - 42px));
+    transition: clip-path 0.35s var(--ease);
+  }
+  .go:hover,
+  .go:focus-visible {
+    color: var(--on-o);
+  }
+  .go:hover::before,
+  .go:focus-visible::before {
+    clip-path: inset(0);
+  }
+  .go b {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: #000;
+  }
+  .go svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (max-width: 700px) {
+    .head {
+      grid-template-columns: 1fr;
+    }
+  }
 }
 
-::-webkit-scrollbar {
-  display: none;
+/*
+ * Motion. Put data-reveal on a wrapper, never on the element that has a hover effect.
+ * Order siblings with style={{ "--i": n }}.
+ * No blur: a browser that has just started drops frames while it prepares one.
+ * html.js: scripting is on, never removed (gate controls on it).
+ * html.motion: hidden starting states; dropped if the reveal script is late, so they fade in.
+ */
+[data-reveal] {
+  --step: 80ms;
+  --d: calc(var(--i, 0) * var(--step));
+}
+[data-reveal="lines"] {
+  --step: 90ms;
+  transition: opacity 0.6s var(--ease) var(--d), transform 0.6s var(--ease) var(--d);
+}
+[data-reveal="fade"] {
+  transition: opacity 0.6s var(--ease) var(--d), transform 0.6s var(--ease) var(--d);
+}
+[data-reveal="grow"],
+[data-reveal="grow-scroll"] {
+  transition: opacity 0.7s var(--ease) var(--d), transform 0.7s var(--ease) var(--d);
+}
+[data-reveal="rise"] {
+  --step: 110ms;
+  transition: opacity 0.7s var(--ease) var(--d), transform 0.7s var(--ease) var(--d);
+}
+[data-reveal="rule"] {
+  transform-origin: left;
+  transition: transform 0.8s var(--ease) var(--d), opacity 0.8s var(--ease) var(--d);
+}
+[data-reveal="words"] .word {
+  display: inline-block;
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  transition-delay: calc(var(--i, 0) * 75ms);
+}
+
+html.motion [data-reveal="words"]:not([data-shown]) .word {
+  opacity: 0;
+  transform: translateY(0.25em);
+}
+html.motion [data-reveal="lines"]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(8px);
+}
+html.motion [data-reveal="fade"]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+html.motion [data-reveal="grow"]:not([data-shown]),
+html.motion [data-reveal="grow-scroll"]:not([data-shown]) {
+  opacity: 0;
+  transform: scale(0.65);
+}
+html.motion [data-reveal="rise"]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(40px);
+}
+html.motion [data-reveal="rule"]:not([data-shown]) {
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html.js [data-reveal="grow-scroll"],
+    html.js [data-reveal="grow-scroll"]:not([data-shown]) {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      animation: grow-scroll linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 45vh;
+    }
+  }
+}
+@keyframes grow-scroll {
+  from {
+    opacity: 0.2;
+    transform: scale(0.72);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-reveal],
+  [data-reveal="words"] .word,
+  .go,
+  .go::before {
+    transition: opacity 0.2s linear !important;
+  }
+  html.motion [data-reveal]:not([data-shown]),
+  html.motion [data-reveal="words"]:not([data-shown]) .word {
+    transform: none;
+  }
+  html.motion [data-reveal="rule"]:not([data-shown]) {
+    opacity: 0;
+  }
+}
+
+/* the loader has drawn the hero's lines, and its columns lift off them: no second drawing */
+html.drawn #home > .w > :first-child > * {
+  animation: none;
+}
+
+/* count-up: width reserved by the invisible final value */
+[data-count] {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+}
+[data-count] > * {
+  grid-area: 1 / 1;
+}
+[data-count-size] {
+  opacity: 0;
+}
+[data-count-live] {
+  transition: opacity 0.3s var(--ease);
+}
+html.motion [data-count]:not([data-ready]) [data-count-live] {
+  opacity: 0;
 }

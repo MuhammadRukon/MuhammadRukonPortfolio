@@ -1,0 +1,129 @@
+.footer {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: clip;
+  background: var(--bg); /* the wordmark blends with it */
+}
+.inner {
+  position: relative;
+  padding-top: var(--section);
+}
+.grid {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -100px; /* on behind the credit line; the footer clips the rest */
+  /* the lines come out of the page above and are gone by the footer's lower edge */
+  mask-image: linear-gradient(#0000, #000 45%, #000 calc(100% - 300px), #0000 calc(100% - 60px));
+}
+.grid i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #ffffff1f;
+}
+.foot {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--s-48) 0;
+  align-items: end;
+  padding-bottom: var(--s-48);
+}
+.call {
+  padding-right: var(--s-32);
+}
+.call p {
+  max-width: 11em;
+}
+.footer .talk {
+  min-height: 68px;
+  margin-top: clamp(24px, 2.2vw, 32px);
+  padding-left: var(--s-24);
+  gap: var(--s-64);
+  background: #0a0a0a;
+  font-size: var(--text-lead);
+}
+.footer .talk b {
+  width: 56px;
+}
+.footer .talk:not(:hover, :focus-visible)::before {
+  clip-path: inset(6px 6px 6px calc(100% - 62px));
+}
+.lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-32);
+  align-items: start;
+  padding-left: var(--s-24);
+}
+.lists small {
+  display: block;
+  margin-bottom: var(--s-8);
+  color: var(--soft);
+}
+.lists li a {
+  display: block;
+  padding: var(--s-8) 0;
+}
+.lists li a:hover {
+  color: var(--ot);
+}
+.footer :focus-visible {
+  outline-color: #fff;
+}
+
+/* as wide as the page; the liquid runs through it under the cursor or a finger */
+.word {
+  position: relative;
+  padding-block: clamp(32px, 2.8vw, 48px) var(--s-12);
+  touch-action: pan-y pinch-zoom; /* sideways stirs, up and down still scrolls */
+  cursor: default;
+  user-select: none;
+}
+.word > span {
+  font-size: calc(min(1240px, 100cqw - var(--gutter)) * 0.39); /* of .w */
+}
+.word i {
+  position: absolute;
+  top: 0;
+  right: -50vw;
+  left: -50vw;
+  /* drawn from the middle: its left end is off screen, where it would never be seen to start */
+  transform-origin: center;
+  height: 1px;
+  background: #ffffff26;
+}
+.word u {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(#fff, #fff) 50% / 1px 100% no-repeat,
+    linear-gradient(#fff, #fff) 50% / 100% 1px no-repeat;
+}
+.word u:nth-of-type(2) {
+  right: -5px;
+  left: auto;
+}
+.last {
+  position: relative;
+  padding: 0 var(--s-16) var(--s-16);
+  color: #fff;
+  text-align: center;
+}
+
+@media (max-width: 1000px) {
+  .foot {
+    grid-template-columns: 1fr;
+  }
+  .call {
+    padding-right: 0;
+  }
+  .lists {
+    max-width: 420px;
+    padding-left: 0;
+  }
+}
