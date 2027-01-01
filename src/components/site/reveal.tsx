@@ -16,7 +16,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 
-const covered = () => document.documentElement.classList.contains("loading");
+/** The loader hides the page: the time for work that would stall it. */
+export const covered = () => document.documentElement.classList.contains("loading");
 
 const lifted = async () => {
   await window.__lifted;

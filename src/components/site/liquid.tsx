@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { uncovered } from "./reveal";
+import { covered, uncovered } from "./reveal";
 import styles from "./liquid.module.css";
 
 const MAX = 48; // blobs the shader can draw
@@ -194,17 +194,25 @@ export function Liquid({
       go();
     };
 
-    // The context is made shortly before it is needed, and the loop ends off screen.
+    // Building the program and its first draw stall for a while, so they come before the first
+    // scroll: behind the loader, or once the hero stands still. By the time it is near at the latest.
+    const make = () => {
+      if (gl || signal.aborted) return;
+      gl = canvas.getContext("webgl2");
+      uniforms = gl && prepare(gl);
+      if (!gl || !uniforms) return stop.abort();
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // waits for the GPU
+      el.append(canvas);
+    };
+
+    // The loop ends off screen.
     const near = new IntersectionObserver(
       (entries) => {
         onScreen = entries.at(-1)!.isIntersecting;
-        if (onScreen && !gl) {
-          gl = canvas.getContext("webgl2");
-          uniforms = gl && prepare(gl);
-          if (!uniforms) return stop.abort();
-          el.append(canvas);
-        }
-        if (onScreen) wake();
+        if (!onScreen) return;
+        make();
+        wake();
       },
       { rootMargin: "40%" }
     );
@@ -268,7 +276,11 @@ export function Liquid({
       dry();
       canvas.remove();
     });
+    let later: ReturnType<typeof setTimeout> | undefined;
+    if (covered()) make();
+    else later = setTimeout(() => (window.requestIdleCallback ?? setTimeout)(make), 2500);
     return () => {
+      clearTimeout(later);
       stop.abort();
       gl?.getExtension("WEBGL_lose_context")?.loseContext();
     };
