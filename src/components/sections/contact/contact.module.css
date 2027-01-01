@@ -1,64 +1,110 @@
-/* Flush under the section above, except after a dark band, which needs the gap. */
-.section {
-  padding-top: 0;
-}
-:global(.band) + .section {
-  padding-top: clamp(70px, 8.5vw, 130px);
-}
-
-.reach {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 400px) 1fr;
-  gap: clamp(30px, 8vw, 120px);
-  padding: clamp(18px, 4.5vw, 64px);
+/* Covers the page: its own ground dims and blurs what is behind, and a click on it closes. */
+.layer {
+  --spill: 0px; /* room left of the panel's edge for the liquid to ripple in */
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  outline: none;
+  background: #0000;
   color: #fff;
+  transition:
+    background-color 0.5s var(--ease),
+    backdrop-filter 0.5s var(--ease);
+}
+.layer[data-open] {
+  background: #000000a6;
+  transition-duration: 0.9s;
+}
+/* leaving: the page can already be used */
+.layer:not([data-open]) {
+  pointer-events: none;
+}
+.layer :focus-visible {
+  outline-color: #fff;
+}
+.crema,
+.panel {
+  --spill: 50px;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(min(620px, 100%) + var(--spill));
+  /* at rest; the pour draws its own outline until then */
+  clip-path: inset(0 0 0 var(--spill));
+}
+/* stays as a thin rim of the accent, like the site's other buttons have */
+.crema {
+  width: calc(min(620px, 100%) + var(--spill) + 3px);
+  background: var(--o);
+}
+.panel {
   background:
-    radial-gradient(60% 90% at 62% 20%, #6b4429, transparent 70%),
-    radial-gradient(70% 90% at 100% 60%, #2b1b11, transparent 70%),
-    radial-gradient(60% 80% at 0% 100%, #b98558, transparent 75%),
-    linear-gradient(120deg, #8a5937, #2b1b11 60%, #0c0c0c);
+    radial-gradient(70% 42% at 88% 0%, #7a4c2e, transparent 75%),
+    radial-gradient(80% 45% at 10% 100%, #5d3a23, transparent 75%), #2b1b11;
+}
+/* starts below the header, so nothing slides under its buttons */
+.scroll {
+  position: absolute;
+  inset: 72px 0 0 var(--spill);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(#0000, #000 14px);
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: clamp(12px, 3.5vh, 40px) clamp(18px, 7vw, 48px) 28px;
+}
+.content h2 {
+  font-size: clamp(40px, 11vw, 68px);
+}
+.content h2 span {
+  display: block;
+}
+.text {
+  margin: 14px 0 clamp(14px, 3vh, 28px);
+  font-size: 18px;
 }
 
-/* the white card stretches with the panel, as in the concept */
-.formWrap {
-  display: grid;
+/* the parts arrive one after another, and leave before the liquid does */
+.item {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.2s var(--ease);
 }
+.layer[data-open] .item {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.55s;
+  transition-delay: calc(0.5s + var(--i) * 65ms);
+}
+
 .form {
   display: grid;
-  align-content: start;
-  gap: 8px;
-  padding: 24px 24px 32px;
-  background: #fff;
-  color: #0a0a0a;
-  color-scheme: light;
+  gap: 10px 16px;
 }
-.plate {
-  margin: -14px -14px 10px;
-  padding: 30px;
-  text-align: center;
-  color: #fff;
-  font-weight: 700;
-  font-size: 22px;
-  letter-spacing: -0.04em;
-  background:
-    radial-gradient(80% 120% at 0 100%, #b98558, transparent),
-    radial-gradient(70% 120% at 100% 0, #2b1b11, transparent), #4a2e1b;
-}
-/* the site's accent is too pale on white */
-.form :focus-visible {
-  outline-color: #87522f;
-}
-.form h3 {
-  margin-bottom: 8px;
-  text-align: center;
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+@media (min-width: 560px) {
+  .form {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .form > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
 }
 .form label {
   display: block;
-  margin: 6px 0 8px;
+  margin-bottom: 6px;
   font-weight: 600;
 }
 .form input,
@@ -66,32 +112,38 @@
   display: block;
   width: 100%;
   padding: 12px;
-  border: 1px solid #8a8a8a;
+  border: 1px solid #b08d72;
   border-radius: 0;
-  background: #f1f1f1;
+  scroll-margin-top: 54px; /* brings its label along */
+  background: #140c07;
   font-size: 16px;
   transition:
     border-color 0.25s,
+    background-color 0.25s,
     color 0.25s;
 }
+.form :is(input, textarea):hover {
+  border-color: #e9cdb4;
+}
 .form textarea {
-  min-height: 110px;
+  height: clamp(110px, 24vh, 260px);
+  min-height: 90px;
   resize: vertical;
 }
 .form [aria-invalid] {
-  border-color: #a4161a;
+  border-color: #ffb3a1;
 }
 .form[data-clearing] input,
 .form[data-clearing] textarea {
   color: transparent;
 }
 .form a {
-  color: #87522f;
+  color: #fff;
   font-weight: 600;
   text-decoration: underline;
 }
 .form a:hover {
-  color: #0a0a0a;
+  color: #ffe0b8;
 }
 
 /* Closed, a slot takes no room. */
@@ -101,7 +153,7 @@
   opacity: 0;
   visibility: hidden;
   font-size: 15px;
-  color: #444;
+  color: #e6d8cb;
   transition:
     grid-template-rows 0.35s var(--ease),
     opacity 0.35s var(--ease),
@@ -127,7 +179,7 @@
   padding: 8px 0 3px;
 }
 .slot:has(p[id]) {
-  color: #a4161a;
+  color: #ffb3a1;
 }
 
 .trap {
@@ -145,8 +197,8 @@
   min-height: 50px;
   margin-top: 12px;
   border: 0;
-  background: #0a0a0a;
-  color: #fff;
+  background: #fff;
+  color: #0a0a0a;
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -173,43 +225,78 @@
   opacity: 1;
 }
 
-.noscript {
-  margin-top: 8px;
-  font-size: 15px;
-  color: #444;
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+.more ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+.more li a {
+  display: block;
+  padding: 10px 0;
+  font-weight: 600;
+  text-decoration: underline transparent;
+  text-underline-offset: 6px;
+  transition:
+    color 0.25s,
+    text-decoration-color 0.25s;
+}
+.more li a:hover {
+  color: #ffe0b8;
+  text-decoration-color: currentColor;
+}
+.more :global(.go) {
+  background: #140c07;
 }
 
-.reach :global(.chip) {
-  background: #fff;
-  color: #0a0a0a;
-}
-.title {
-  margin: 18px 0 26px;
-}
-.reach h2 em {
-  color: #fff;
-}
-.text {
-  max-width: 24em;
-  margin-bottom: 28px;
+.fallback {
+  max-width: 30em;
+  margin-top: 22px;
   font-size: 18px;
 }
-.reach :global(.go) {
-  background: #fff;
-  color: #0a0a0a;
-}
-/* the accent square keeps its size when the label wraps */
-.reach :global(.go b) {
-  flex: none;
+.fallback a {
+  text-decoration: underline;
 }
 
+/* only where some of the page shows beside the panel */
+@media (min-width: 701px) {
+  .layer[data-open] {
+    backdrop-filter: blur(12px);
+  }
+}
 @media (max-width: 700px) {
-  .reach {
-    grid-template-columns: 1fr;
+  .crema,
+  .panel {
+    width: calc(100% + var(--spill) + 3px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer[data-open] {
+    transition: opacity 0.2s linear;
+  }
+  .layer {
+    opacity: 0;
+    background: #000000a6;
+  }
+  .layer[data-open] {
+    opacity: 1;
+  }
+  .item,
+  .layer[data-open] .item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
   .form input,
   .form textarea,
   .send,

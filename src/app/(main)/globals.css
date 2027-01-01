@@ -24,6 +24,14 @@
   }
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 88px; /* clear of the fixed header */
+  }
+  /* the menu or the contact panel is open; --bar is the width of the scrollbar this removes */
+  html[data-locked] {
+    overflow: hidden;
+  }
+  html[data-locked] body {
+    padding-right: var(--bar);
   }
   body {
     background: var(--bg);

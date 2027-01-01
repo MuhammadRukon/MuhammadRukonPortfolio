@@ -1,41 +1,6 @@
-.burger,
-.x {
-  position: relative;
-  width: 48px;
-  height: 48px;
-  cursor: pointer;
-}
-.burger i,
-.x i {
-  position: absolute;
-  top: 23px;
-  left: 50%;
-  width: 28px;
-  height: 2px;
-  margin-left: -14px;
-  background: #fff;
-  transition: transform 0.35s var(--ease), width 0.2s;
-}
-.burger i:first-child,
-.x i:first-child {
-  transform: translateY(-4.5px);
-}
-.burger i:last-child,
-.x i:last-child {
-  transform: translateY(4.5px);
-}
-.burger:hover i:last-child {
-  width: 18px;
-}
-.menu[data-open] .x i:first-child {
-  transform: rotate(45deg);
-}
-.menu[data-open] .x i:last-child {
-  transform: rotate(-45deg);
-}
-
 .menu {
   position: fixed;
+  z-index: 20;
   inset: 0;
   width: 100%;
   max-width: none;
@@ -44,9 +9,8 @@
   margin: 0;
   padding: 0;
   border: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: #0a0a0af2;
+  outline: none;
+  background: #0a0a0a;
   color: #fff;
   clip-path: inset(0 0 100% 0);
   /* leaving: wait for the links to fade first */
@@ -56,25 +20,26 @@
   clip-path: inset(0);
   transition-delay: 0s;
 }
-.menu::backdrop {
-  background: transparent;
+/* leaving: the page can already be used */
+.menu:not([data-open]) {
+  pointer-events: none;
 }
 .menu :focus-visible {
   outline-color: #fff;
 }
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 72px;
-  margin-bottom: 5vh;
-  font-size: 20px;
+/* starts below the header, so nothing slides under its buttons */
+.scroll {
+  position: absolute;
+  inset: 72px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(#0000, #000 14px);
 }
 .columns {
   display: grid;
   grid-template-columns: 1.7fr 1fr;
   gap: 50px;
-  padding-bottom: 40px;
+  padding-block: 5vh 40px;
 }
 .item {
   opacity: 0;
@@ -144,9 +109,5 @@
   .menu[data-open] .item {
     transform: none;
     transition: opacity 0.2s linear;
-  }
-  .burger i,
-  .x i {
-    transition: none;
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { LIMITS, validate, type Errors, type Fields } from "./validate";
 import styles from "./contact.module.css";
 
@@ -13,6 +13,8 @@ const MESSAGES: Record<Result, string> = {
   failed:
     "Your message was not sent. Your text is still here, so try again or reach me on",
 };
+
+const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -136,16 +138,13 @@ export function ContactForm({ linkedIn }: { linkedIn?: string }) {
       onSubmit={submit}
       data-clearing={clearing ? "" : undefined}
     >
-      <p className={styles.plate}>Rukon</p>
-      <h3>Reach out to me</h3>
-
-      <div>
+      <div className={styles.item} style={order(3)}>
         <label htmlFor="f-name">Name</label>
         <input {...field("name")} autoComplete="name" maxLength={LIMITS.name} />
         <Slot id="f-name-error" text={errors.name} />
       </div>
 
-      <div>
+      <div className={styles.item} style={order(4)}>
         <label htmlFor="f-email">Email</label>
         <input
           {...field("email")}
@@ -156,7 +155,7 @@ export function ContactForm({ linkedIn }: { linkedIn?: string }) {
         <Slot id="f-email-error" text={errors.email} />
       </div>
 
-      <div>
+      <div className={styles.item} style={order(5)}>
         <label htmlFor="f-message">Message</label>
         <textarea {...field("message")} maxLength={LIMITS.message} />
         <Slot id="f-message-error" text={errors.message} />
@@ -168,7 +167,7 @@ export function ContactForm({ linkedIn }: { linkedIn?: string }) {
         <input id="f-referral" name="referral_code" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div>
+      <div className={styles.item} style={order(6)}>
         <button
           className={styles.send}
           disabled={!ready}
@@ -184,13 +183,6 @@ export function ContactForm({ linkedIn }: { linkedIn?: string }) {
             <> {linkedIn ? <a href={linkedIn}>LinkedIn</a> : "LinkedIn"}.</>
           )}
         </Slot>
-
-        <noscript>
-          <p className={styles.noscript}>
-            This form needs JavaScript. You can reach me on{" "}
-            {linkedIn ? <a href={linkedIn}>LinkedIn</a> : "LinkedIn"}.
-          </p>
-        </noscript>
       </div>
 
       <span role="status" className="sr-only">
