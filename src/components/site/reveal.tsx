@@ -23,6 +23,13 @@ const lifted = async () => {
   while (covered()) await nextFrame();
 };
 
+/** Resolves once the loader is out of the way, for what would otherwise play out behind it. */
+export const uncovered = async () => {
+  if (!covered()) return;
+  await lifted();
+  await wait(250); // its columns are all but gone
+};
+
 /** Its rendered pictures are decoded and whatever it set as `ready` is done, or 3s have passed. */
 const loaded = (el: Element) => {
   const images = el.matches("img") ? [el as HTMLImageElement] : [...el.querySelectorAll("img")];

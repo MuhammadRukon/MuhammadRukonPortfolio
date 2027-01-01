@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { uncovered } from "./reveal";
 
 /** Counts from 0 to `value` once visible. The server HTML holds the final value. */
 export function CountUp({ value, suffix = "" }: { value: number; suffix?: string }) {
@@ -24,6 +25,7 @@ export function CountUp({ value, suffix = "" }: { value: number; suffix?: string
     el.dataset.ready = "";
 
     let frame = 0;
+    let stopped = false;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting && entry.boundingClientRect.bottom > 0) return;
@@ -38,8 +40,9 @@ export function CountUp({ value, suffix = "" }: { value: number; suffix?: string
       },
       { threshold: 0.25 }
     );
-    io.observe(el);
+    uncovered().then(() => stopped || io.observe(el));
     return () => {
+      stopped = true;
       io.disconnect();
       cancelAnimationFrame(frame);
       write(value);

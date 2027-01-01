@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { uncovered } from "./reveal";
 import styles from "./liquid.module.css";
 
 const MAX = 48; // blobs the shader can draw
@@ -220,7 +221,7 @@ export function Liquid({
       },
       { threshold: 0.25 }
     );
-    seen.observe(el);
+    uncovered().then(() => signal.aborted || seen.observe(el));
 
     const follow = (event: PointerEvent) => {
       const now = performance.now();
