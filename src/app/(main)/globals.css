@@ -96,8 +96,9 @@
     overflow: hidden;
   }
   /* the loader is up; the scrollbar's room is kept, so nothing shifts when it comes back, which
-     it does behind the flood: a whole new layout is too much for the frame that lifts it */
-  html.loading:not(.flood) {
+     it does behind the flood: a whole new layout is too much for the frame that lifts it.
+     Not for a link to the contact panel, which measures the scrollbar and locks the page itself */
+  html.loading:not(.flood, :has(#contact:target)) {
     overflow: hidden;
     scrollbar-gutter: stable;
   }
