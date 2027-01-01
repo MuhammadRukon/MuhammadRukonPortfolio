@@ -32,7 +32,7 @@ function Slot({
   if (text && text !== kept) setKept(text);
 
   return (
-    <div className={styles.slot} data-open={text ? "" : undefined}>
+    <div className={`${styles.slot} text-small`} data-open={text ? "" : undefined}>
       <div>
         <p id={id}>
           {kept}
@@ -139,13 +139,13 @@ export function ContactForm({ linkedIn }: { linkedIn?: string }) {
       data-clearing={clearing ? "" : undefined}
     >
       <div className={styles.item} style={order(3)}>
-        <label htmlFor="f-name">Name</label>
+        <label htmlFor="f-name" className="text-small font-medium">Name</label>
         <input {...field("name")} autoComplete="name" maxLength={LIMITS.name} />
         <Slot id="f-name-error" text={errors.name} />
       </div>
 
       <div className={styles.item} style={order(4)}>
-        <label htmlFor="f-email">Email</label>
+        <label htmlFor="f-email" className="text-small font-medium">Email</label>
         <input
           {...field("email")}
           type="email"
@@ -156,7 +156,7 @@ export function ContactForm({ linkedIn }: { linkedIn?: string }) {
       </div>
 
       <div className={styles.item} style={order(5)}>
-        <label htmlFor="f-message">Message</label>
+        <label htmlFor="f-message" className="text-small font-medium">Message</label>
         <textarea {...field("message")} maxLength={LIMITS.message} />
         <Slot id="f-message-error" text={errors.message} />
       </div>
@@ -169,7 +169,7 @@ export function ContactForm({ linkedIn }: { linkedIn?: string }) {
 
       <div className={styles.item} style={order(6)}>
         <button
-          className={styles.send}
+          className={`${styles.send} text-small font-semibold`}
           disabled={!ready}
           aria-disabled={sending || undefined}
           data-sending={sending ? "" : undefined}

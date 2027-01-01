@@ -61,17 +61,13 @@
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  padding: clamp(12px, 3.5vh, 40px) clamp(18px, 7vw, 48px) 28px;
-}
-.content h2 {
-  font-size: clamp(40px, 11vw, 68px);
+  padding: clamp(12px, 3.5vh, 32px) clamp(24px, 7vw, 48px) var(--s-32);
 }
 .content h2 span {
   display: block;
 }
 .text {
-  margin: 14px 0 clamp(14px, 3vh, 28px);
-  font-size: 18px;
+  margin: var(--s-16) 0 clamp(16px, 3vh, 32px);
 }
 
 /* the parts arrive one after another, and leave before the liquid does */
@@ -91,7 +87,7 @@
 
 .form {
   display: grid;
-  gap: 10px 16px;
+  gap: var(--s-12) var(--s-16);
 }
 @media (min-width: 560px) {
   .form {
@@ -104,19 +100,17 @@
 }
 .form label {
   display: block;
-  margin-bottom: 6px;
-  font-weight: 600;
+  margin-bottom: var(--s-8);
 }
 .form input,
 .form textarea {
   display: block;
   width: 100%;
-  padding: 12px;
+  padding: var(--s-12);
   border: 1px solid #b08d72;
   border-radius: 0;
   scroll-margin-top: 54px; /* brings its label along */
   background: #140c07;
-  font-size: 16px;
   transition:
     border-color 0.25s,
     background-color 0.25s,
@@ -139,7 +133,7 @@
 }
 .form a {
   color: #fff;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
 }
 .form a:hover {
@@ -152,7 +146,6 @@
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
-  font-size: 15px;
   color: #e6d8cb;
   transition:
     grid-template-rows 0.35s var(--ease),
@@ -176,7 +169,7 @@
   transition: padding 0.35s var(--ease);
 }
 .slot[data-open] p {
-  padding: 8px 0 3px;
+  padding: var(--s-8) 0 var(--s-4);
 }
 .slot:has(p[id]) {
   color: #ffb3a1;
@@ -194,12 +187,11 @@
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: 50px;
-  margin-top: 12px;
+  min-height: 48px;
+  margin-top: var(--s-12);
   border: 0;
   background: #fff;
   color: #0a0a0a;
-  font-weight: 600;
   cursor: pointer;
   transition:
     background-color 0.35s var(--ease),
@@ -230,19 +222,18 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
+  gap: var(--s-12) var(--s-24);
   margin-top: auto;
-  padding-top: 24px;
+  padding-top: var(--s-24);
 }
 .more ul {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 20px;
+  column-gap: var(--s-24);
 }
 .more li a {
   display: block;
-  padding: 10px 0;
-  font-weight: 600;
+  padding: var(--s-12) 0;
   text-decoration: underline transparent;
   text-underline-offset: 6px;
   transition:
@@ -259,8 +250,7 @@
 
 .fallback {
   max-width: 30em;
-  margin-top: 22px;
-  font-size: 18px;
+  margin-top: var(--s-24);
 }
 .fallback a {
   text-decoration: underline;

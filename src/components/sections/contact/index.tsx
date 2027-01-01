@@ -25,7 +25,7 @@ export function Contact({ home }: { home: Home }) {
           it together
         </span>
       </h2>
-      <p className={`${styles.item} ${styles.text}`} style={order(2)}>
+      <p className={`${styles.item} ${styles.text} text-lead`} style={order(2)}>
         Have a role or a project in mind? Tell me about it.
       </p>
       <ContactForm linkedIn={links.find((link) => link.label === "LinkedIn")?.href} />
@@ -46,7 +46,7 @@ export function Contact({ home }: { home: Home }) {
           </a>
         )}
         {links.length > 0 && (
-          <ul aria-label="Profiles">
+          <ul aria-label="Profiles" className="text-small font-medium">
             {links.map((link) => (
               <li key={link.href}>
                 <a href={link.href}>{link.label}</a>
@@ -70,7 +70,7 @@ export function ContactFallback({ home }: { home: Home }) {
           <h2>
             Let’s build <em>it together</em>
           </h2>
-          <p className={styles.fallback}>
+          <p className={`${styles.fallback} text-lead`}>
             Have a role or a project in mind? Tell me about it on{" "}
             {linkedIn ? <a href={linkedIn}>LinkedIn</a> : "LinkedIn"}.
             {hasResume(home) && (
