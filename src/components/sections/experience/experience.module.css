@@ -2,26 +2,27 @@
   display: grid;
   gap: var(--s-12);
 }
-/* the further back in time, the darker the roast */
+/* the further back in time, the darker the card; coffee marks one */
 .slot {
-  --tone: #432a19;
+  --tone: #171717;
   --on: #fff;
 }
 .slot:nth-child(1) {
-  --tone: #e3c7a6;
-  --on: #000;
+  --tone: #f2f0ed;
+  --on: #0c0c0c;
 }
 .slot:nth-child(2) {
   --tone: #c4956a;
-  --on: #000;
+  --on: #0c0c0c;
 }
 .slot:nth-child(3) {
-  --tone: #7f5233;
+  --tone: #262626;
 }
 .card {
   position: relative;
   background: var(--tone);
   color: var(--on);
+  box-shadow: inset 0 0 0 1px #ffffff1f; /* parts dark cards from each other and the page */
 }
 .body {
   container-type: inline-size;
