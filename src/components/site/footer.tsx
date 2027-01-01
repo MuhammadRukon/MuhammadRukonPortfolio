@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Home } from "@payload-types";
+import { Glow, Liquid } from "./liquid";
 import styles from "./footer.module.css";
 
 const names: Record<string, string> = {
@@ -22,6 +23,14 @@ export function socialLinks(home: Home) {
   });
 }
 
+const pages = [
+  ["#home", "Home"],
+  ["#about", "About"],
+  ["#work", "Work"],
+  ["#experience", "Experience"],
+  ["#contact", "Contact"],
+];
+
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export function Footer({ home }: { home: Home }) {
@@ -29,49 +38,66 @@ export function Footer({ home }: { home: Home }) {
 
   return (
     <footer className={styles.footer}>
-      <div className={`w ${styles.foot}`}>
-        {/* bottom aligned as one block, so the two lists share a top line */}
-        <div className={styles.lists}>
-          <nav aria-label="Pages" data-reveal="fade">
-            <small>Pages</small>
-            <ul>
-              <li>
-                <a href="#home">Home</a>
-              </li>
-              <li>
-                <a href="#about">About</a>
-              </li>
-              <li>
-                <a href="#work">Work</a>
-              </li>
-              <li>
-                <a href="#experience">Experience</a>
-              </li>
-              <li>
-                <a href="#contact">Contact</a>
-              </li>
-            </ul>
-          </nav>
-          {links.length > 0 && (
-            <nav aria-label="Profiles" data-reveal="fade" style={order(1)}>
-              <small>Profiles</small>
+      <Glow />
+      <div className={`w ${styles.inner}`}>
+        {/* the hero's lines, so the page closes the way it opened */}
+        <div className={styles.grid} aria-hidden="true">
+          {["0", "33.3%", "66.6%", "100%"].map((left) => (
+            <i key={left} style={{ left }} />
+          ))}
+        </div>
+        <div className={styles.foot}>
+          <div className={styles.call}>
+            <p data-reveal="lines">Have a role or a project in mind?</p>
+            <div data-reveal="fade" style={order(2)}>
+              <a href="#contact" className={`go ${styles.talk}`}>
+                Let’s talk
+                <b>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M5 19 19 5M8 5h11v11"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                    />
+                  </svg>
+                </b>
+              </a>
+            </div>
+          </div>
+          <div className={styles.lists}>
+            <nav aria-label="Pages" data-reveal="fade" style={order(3)}>
+              <small>Pages</small>
               <ul>
-                {links.map((link) => (
-                  <li key={link.href}>
-                    <a href={link.href}>{link.label}</a>
+                {pages.map(([href, label]) => (
+                  <li key={href}>
+                    <a href={href}>{label}</a>
                   </li>
                 ))}
               </ul>
             </nav>
-          )}
+            {links.length > 0 && (
+              <nav aria-label="Profiles" data-reveal="fade" style={order(4)}>
+                <small>Profiles</small>
+                <ul>
+                  {links.map((link) => (
+                    <li key={link.href}>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </div>
         </div>
-        <strong aria-hidden="true" data-reveal="fade" style={order(2)}>
-          Rukon
-        </strong>
+        <div className={styles.word} data-pool="" aria-hidden="true">
+          <i data-reveal="rule" />
+          <u />
+          <u />
+          <Liquid>Rukon</Liquid>
+        </div>
       </div>
-      <div data-reveal="fade" style={order(3)}>
-        <p className={styles.last}>Designed and built by Muhammad Sheikh Rukon, 2026</p>
-      </div>
+      <p className={styles.last}>Designed and built by Muhammad Sheikh Rukon, 2026</p>
     </footer>
   );
 }
