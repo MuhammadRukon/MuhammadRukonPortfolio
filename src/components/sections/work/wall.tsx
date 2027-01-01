@@ -98,7 +98,10 @@ export function Wall({
     };
 
     const measure = () => {
-      if (calm.matches) return sleep();
+      if (calm.matches) {
+        ring.style.transform = ""; // the plain list lies flat
+        return sleep();
+      }
       const width = view.clientWidth;
       height = view.clientHeight;
       travel = Math.max(1, section.offsetHeight - height);
