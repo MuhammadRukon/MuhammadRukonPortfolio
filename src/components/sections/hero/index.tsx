@@ -3,6 +3,7 @@ import Image from "next/image";
 import { preload } from "react-dom";
 import type { Home, Media, Project } from "@payload-types";
 import { Picture as LazyPicture } from "@/components/sections/work/picture";
+import { widthOf } from "@/lib/capitals";
 import { Parallax } from "./parallax";
 import { Portrait } from "./portrait";
 import { Titles } from "./titles";
@@ -16,19 +17,6 @@ const toLines = (title: string) => {
   const last = words.pop()!;
   return words.length ? [words.join(" "), last] : [last];
 };
-
-// Host Grotesk capitals at weight 800, A to Z, in 1/1000 em.
-const CAPITALS = [
-  674, 597, 705, 685, 539, 523, 733, 675, 234, 401, 630, 521, 855, 691, 760, 589, 789, 640, 607,
-  587, 634, 710, 1012, 637, 642, 542,
-];
-/** In em at the display tracking, so the CSS can fit the titles before any script runs. */
-const widthOf = (line: string) =>
-  [...line.toUpperCase()].reduce(
-    (sum, letter) =>
-      sum + (letter === " " ? 307 : (CAPITALS[letter.charCodeAt(0) - 65] ?? 860)) / 1000 - 0.05,
-    0
-  );
 
 type Picture = { url: string; width: number; height: number };
 

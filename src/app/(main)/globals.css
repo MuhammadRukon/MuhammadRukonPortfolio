@@ -8,11 +8,6 @@
 @theme static {
   --tracking-display: -0.05em;
 
-  --text-date: clamp(56px, 56px + 64 * var(--f), 120px);
-  --text-date--line-height: 0.85;
-  --text-date--letter-spacing: var(--tracking-display);
-  --text-date--font-weight: 700;
-
   --text-h2: min(10.3vw, clamp(40px, 40px + 32 * var(--f), 72px)); /* vw: under 390px */
   --text-h2--line-height: 1;
   --text-h2--letter-spacing: -0.04em;

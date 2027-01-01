@@ -1,147 +1,340 @@
-.stack {
-  display: grid;
-  gap: var(--s-12);
+.section {
+  isolation: isolate;
 }
-/* the further back in time, the darker the card; coffee marks one */
-.slot {
-  --tone: #171717;
-  --on: #fff;
-}
-.slot:nth-child(1) {
-  --tone: #f2f0ed;
-  --on: #0c0c0c;
-}
-.slot:nth-child(2) {
-  --tone: #c4956a;
-  --on: #0c0c0c;
-}
-.slot:nth-child(3) {
-  --tone: #262626;
-}
-.card {
+.frame {
   position: relative;
-  background: var(--tone);
-  color: var(--on);
-  box-shadow: inset 0 0 0 1px #ffffff1f; /* parts dark cards from each other and the page */
 }
-.body {
-  container-type: inline-size;
-  padding: clamp(24px, 2.8vw, 48px);
-}
-.date {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s-8) var(--s-16);
-}
-.date b {
-  margin-left: -0.05em;
-  font-size: min(var(--text-date), 172cqw / var(--length)); /* never wider than the card */
-  font-weight: var(--text-date--font-weight);
-  letter-spacing: var(--text-date--letter-spacing);
-  line-height: var(--text-date--line-height);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-/* the hero's line with a cross at either end */
-.rule {
-  position: relative;
-  height: 1px;
-  margin-block: clamp(24px, 2.6vw, 32px);
-}
-.rule i {
+/* the hero's hairlines, the full height of the section */
+.frame::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  background: currentColor;
-  opacity: 0.4;
+  z-index: 2;
+  inset: calc(-1 * var(--section)) 0;
+  border-inline: 1px solid #ffffff1f;
+  pointer-events: none;
 }
-.rule u {
+/* above the phone's bar, which reaches up behind it */
+.heading {
+  position: relative;
+  z-index: 2;
+}
+
+/* Base: the phone, and every size without scripts. The line runs down the left edge. */
+.timeline {
+  --tip: 0.6;
+  --indent: 32px;
+  --room: calc(100cqw - var(--indent));
+  --name: min(124px, var(--room) / var(--widest)); /* the longest name always fits */
+  --year: clamp(44px, 24vw - 28px, 96px);
+  position: relative;
+  container-type: inline-size;
+}
+.rule {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  height: 1px;
+  background: #ffffff26;
+}
+.rule::before,
+.rule::after {
+  content: "";
   position: absolute;
   top: -5px;
-  left: -5px;
+  left: calc(50% - 50cqw - 5px);
   width: 11px;
   height: 11px;
   background:
-    linear-gradient(currentColor, currentColor) 50% / 1px 100% no-repeat,
-    linear-gradient(currentColor, currentColor) 50% / 100% 1px no-repeat;
+    linear-gradient(#fff, #fff) 50% / 1px 100% no-repeat,
+    linear-gradient(#fff, #fff) 50% / 100% 1px no-repeat;
 }
-.rule u:last-child {
-  right: -5px;
-  left: auto;
+.rule::after {
+  left: calc(50% + 50cqw - 6px);
 }
-.what {
-  display: grid;
-  grid-template-columns: 1fr 1.5fr;
-  gap: var(--s-24) var(--s-32);
+.rule + .rule {
+  top: auto;
+  bottom: 0;
 }
-.what h3 {
-  max-width: 18em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
+.line {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: #ffffff33;
 }
-/* a degree: no points beside it, and "BSc" keeps its case */
-.what[data-long] {
-  grid-template-columns: 1fr;
+.line i {
+  position: absolute;
+  inset: 0;
+  background: var(--o);
+  transform-origin: top;
 }
-.what[data-long] h3 {
-  text-transform: none;
+.side {
+  display: none;
 }
-.place {
-  margin-top: var(--s-8);
+
+.list {
+  padding-block: var(--s-48);
 }
-.what ul {
-  display: grid;
-  align-content: start;
-  gap: var(--s-12);
-}
-.what li {
+.entry {
+  --first: calc(0.82 * var(--name)); /* height of its first line */
   position: relative;
-  padding-left: var(--s-24);
+  padding-left: var(--indent);
 }
-.what li::before {
+.entry + .entry {
+  margin-top: clamp(88px, 17svh, 168px);
+}
+.entry[data-degree] {
+  --first: calc(1.05 * var(--text-title));
+}
+.dot {
+  position: absolute;
+  top: calc(var(--first) / 2 - 8px);
+  left: -7px;
+  width: 16px;
+  height: 16px;
+  background: #000;
+  box-shadow: inset 0 0 0 2px #ffffff80;
+}
+.dot::after {
   content: "";
   position: absolute;
-  top: calc(0.5lh - 4px);
-  left: 0;
-  width: 8px;
-  height: 8px;
-  background: currentColor;
+  inset: 0;
+  background: var(--o);
+}
+.entry h3 {
+  margin-left: -0.05em;
+  font-size: var(--name);
+  font-weight: 800;
+  letter-spacing: var(--tracking-display);
+  line-height: 0.82;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+}
+/* a degree is a sentence, and "BSc" keeps its case */
+.entry[data-degree] h3 {
+  margin-left: -0.03em;
+  font-size: var(--text-title);
+  font-weight: var(--text-title--font-weight);
+  letter-spacing: var(--text-title--letter-spacing);
+  line-height: var(--text-title--line-height);
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-24);
+  margin-top: var(--s-16);
+  color: var(--mid);
+}
+.when small {
+  margin-left: var(--s-12);
+}
+.entry small,
+.where small {
+  color: var(--mid);
+}
+.points {
+  display: grid;
+  gap: var(--s-12);
+  max-width: 34em;
+  margin-top: var(--s-24);
+}
+.points strong {
+  color: var(--o);
+  font-weight: 700;
+}
+.points [data-short] {
+  white-space: nowrap;
 }
 
-@media (max-width: 700px) {
-  .date {
+/* the year, for a browser that can roll it */
+:global(html.js) .side {
+  position: sticky;
+  z-index: 1;
+  top: 72px;
+  display: block;
+  margin-inline: calc(50% - 50vw);
+  padding: var(--s-4) calc(50vw - 50%) var(--s-12);
+  background: #000;
+  border-bottom: 1px solid #ffffff26;
+}
+/* solid up behind the header as well, which is see-through */
+:global(html.js) .side::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 72px;
+  background: inherit;
+}
+.now {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-12);
+}
+.period {
+  order: 1;
+  padding-bottom: var(--s-4);
+  color: var(--mid);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  text-align: right;
+}
+.swap {
+  display: grid;
+}
+.swap > * {
+  grid-area: 1 / 1;
+}
+.where {
+  display: none;
+}
+/* the ones before it wait above, the ones after it below */
+.swap > :not([data-active]) {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+.swap > [data-active] ~ * {
+  transform: translateY(12px);
+}
+.year {
+  display: flex;
+  flex: none;
+  height: 0.9em;
+  margin-left: -0.05em;
+  overflow-y: clip;
+  font-size: var(--year);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display);
+  line-height: 0.9;
+}
+.year > span {
+  height: max-content;
+  transform: translateY(calc(var(--n) * -10%));
+}
+.year > span::before {
+  content: "0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9";
+  white-space: pre;
+}
+.year > :last-child {
+  color: var(--o);
+}
+/* the bar or the column has these; the place stays on a phone, whose bar has no room for it */
+:global(html.js) .when > :first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 701px) {
+  :global(html.js) .timeline {
+    --tip: 0.5;
+    --indent: clamp(32px, 4.6cqw, 56px);
+    --room: calc(50cqw - var(--indent));
+    --year: min(236px, 19cqw, 34svh);
+    --tall: calc(var(--year) + 176px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  :global(html.js) .line {
+    left: 50%;
+  }
+  :global(html.js) .side {
+    top: max(84px, 50svh - var(--tall) / 2);
+    align-self: start;
+    height: var(--tall);
+    margin: var(--s-64) 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  :global(html.js) .side::before {
+    content: none;
+  }
+  .now {
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+  }
+  .period,
+  .where {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+  .period {
+    order: 0;
+    padding: 0;
+    text-align: left;
+  }
+  .where {
     display: grid;
   }
-  .what {
-    grid-template-columns: 1fr;
+  .where small {
+    display: block;
+    font: inherit;
+  }
+  .where small::first-letter {
+    text-transform: uppercase;
+  }
+  :global(html.js) .list {
+    grid-column: 2;
+    padding-block: var(--s-64);
+  }
+  /* the year is still beside the last one for a while after it lights up */
+  :global(html.js) .entry:last-child {
+    min-height: calc(var(--tall) / 2 + 24svh);
+  }
+  :global(html.js) .when {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .points {
+    margin-top: var(--s-32);
   }
 }
 
-/* each card pins under the header, its top edge left showing, and the next slides over it */
+:global(html.js) .entry[data-active] ~ .entry .dot::after {
+  transform: scale(0);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  /* not a grid: a grid item can only stick within its own row */
-  :global(html.js) .stack {
-    display: block;
+  .timeline[data-live] .entry:not([data-active]) h3 {
+    opacity: 0.36;
+    transform: scale(0.89);
   }
-  :global(html.js) .slot {
-    position: sticky;
-    /* one that is too tall for the screen pins by its lower edge, so that all of it is seen */
-    top: min(92px + var(--i) * 10px, 100svh - var(--h, 0px) - 16px);
+  .timeline[data-live] .entry:not([data-active]) :is(.points, .when) {
+    opacity: 0;
+    transform: translateY(12px);
   }
-  :global(html.js) .slot + .slot {
-    margin-top: 22svh;
+  /* on a phone they pass close under the bar, perhaps still being read */
+  @media (max-width: 700px) {
+    .timeline[data-live] .entry:not([data-active]):not([data-active] ~ *) :is(.points, .when) {
+      opacity: 0.4;
+      transform: none;
+    }
   }
-  :global(html.js) .card {
-    min-height: var(--h);
-    transform: scale(calc(1 - 0.05 * var(--cover, 0)));
-    transform-origin: top;
+  .entry h3,
+  .points,
+  .when,
+  .dot::after {
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
   }
-  :global(html.js) .card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: #000;
-    opacity: calc(0.55 * var(--cover, 0));
-    pointer-events: none;
+  .swap > * {
+    transition: opacity 0.2s linear, transform 0.2s linear;
+  }
+  .swap > [data-active] {
+    transition: opacity 0.45s var(--ease) 0.15s, transform 0.45s var(--ease) 0.15s;
+  }
+  .year > span {
+    transition: transform 0.9s var(--ease);
   }
 }
