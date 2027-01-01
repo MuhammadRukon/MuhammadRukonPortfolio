@@ -48,7 +48,7 @@ export function Footer({ home }: { home: Home }) {
         </div>
         <div className={styles.foot}>
           <div className={styles.call}>
-            <p data-reveal="lines">Have a role or a project in mind?</p>
+            <p data-reveal="lines" className="text-h2 uppercase">Have a role or a project in mind?</p>
             <div data-reveal="fade" style={order(2)}>
               <a href="#contact" className={`go ${styles.talk}`}>
                 Let’s talk
@@ -68,7 +68,7 @@ export function Footer({ home }: { home: Home }) {
           <div className={styles.lists}>
             <nav aria-label="Pages" data-reveal="fade" style={order(3)}>
               <small>Pages</small>
-              <ul>
+              <ul className="text-small font-medium">
                 {pages.map(([href, label]) => (
                   <li key={href}>
                     <a href={href}>{label}</a>
@@ -79,7 +79,7 @@ export function Footer({ home }: { home: Home }) {
             {links.length > 0 && (
               <nav aria-label="Profiles" data-reveal="fade" style={order(4)}>
                 <small>Profiles</small>
-                <ul>
+                <ul className="text-small font-medium">
                   {links.map((link) => (
                     <li key={link.href}>
                       <a href={link.href}>{link.label}</a>
@@ -97,7 +97,9 @@ export function Footer({ home }: { home: Home }) {
           <Liquid>Rukon</Liquid>
         </div>
       </div>
-      <p className={styles.last}>Designed and built by Muhammad Sheikh Rukon, {new Date().getFullYear()}</p>
+      <p className={`${styles.last} text-small`}>
+        Designed and built by Muhammad Sheikh Rukon, {new Date().getFullYear()}
+      </p>
     </footer>
   );
 }
