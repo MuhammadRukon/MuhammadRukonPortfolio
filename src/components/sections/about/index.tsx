@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Home, Skill } from "@payload-types";
 import { CountUp } from "@/components/site/count-up";
+import { Glow, Liquid } from "@/components/site/liquid";
 import { Chip, Heading } from "@/components/site/section-heading";
 import { SkillType } from "@/enums";
 import styles from "./about.module.css";
@@ -12,6 +13,23 @@ const groups = [
   [SkillType.Others, "Testing and tools"],
 ] as const;
 
+const LINE = 32; // letters that fit on a phone's line at the size the stylesheet sets
+
+/** Short lines, each narrower than the column, so that every one has room to drift in. */
+function linesOf(names: string[]) {
+  const lines: string[][] = [];
+  let room = 0;
+  for (const name of names) {
+    if (name.length > room) {
+      lines.push([]);
+      room = LINE;
+    }
+    lines.at(-1)!.push(name);
+    room -= name.length + 2;
+  }
+  return lines;
+}
+
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export function About({ home, skills }: { home: Home; skills: Skill[] }) {
@@ -20,15 +38,20 @@ export function About({ home, skills }: { home: Home; skills: Skill[] }) {
   const rows = groups
     .map(([type, label]) => ({
       label,
-      names: sorted.filter((skill) => skill.type === type).map((skill) => skill.name),
+      lines: linesOf(
+        sorted.filter((skill) => skill.type === type).map((skill) => skill.name)
+      ),
     }))
-    .filter((row) => row.names.length);
-  const stats = home.stats?.filter((stat) => typeof stat.number === "number") ?? [];
+    .filter((row) => row.lines.length);
+  const stats = (home.stats ?? []).flatMap(({ number, suffix, ...words }) =>
+    typeof number === "number" ? [{ ...words, number, suffix: suffix ?? "" }] : []
+  );
+  const lengths = stats.map(({ number, suffix }) => `${number}${suffix}`.length);
 
   return (
-    <section id="about" className="sec">
-      <div className={`w ${styles.about}`}>
-        <div className={styles.intro}>
+    <section id="about" className={`sec ${styles.about}`}>
+      <div className={`w ${styles.top}`}>
+        <div>
           <Chip>About me</Chip>
           <div className={styles.title}>
             <Heading title="My impact on" muted="real products" />
@@ -39,49 +62,63 @@ export function About({ home, skills }: { home: Home; skills: Skill[] }) {
             {home.about}
           </p>
         )}
-        {rows.length > 0 && (
-          <dl className={styles.skills}>
-            {rows.map((row, i) => (
-              <div key={row.label} className={styles.row}>
-                <dt>
-                  <span data-reveal="rule" className={styles.line} style={order(i)} aria-hidden="true" />
-                  {i === rows.length - 1 && (
-                    <span
-                      data-reveal="rule"
-                      className={`${styles.line} ${styles.end}`}
-                      style={order(i + 1)}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span data-reveal="fade" className={styles.cell} style={order(i)}>
-                    {row.label}
-                  </span>
-                </dt>
-                <dd>
-                  <span data-reveal="fade" className={styles.cell} style={order(i)}>
-                    {row.names.join(", ")}
-                  </span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {stats.length > 0 && (
-          <div className={styles.stats}>
-            {stats.map((stat, i) => (
-              <div key={stat.id} data-reveal="rise" className={styles.stat} style={order(i)}>
-                <strong>
-                  <CountUp value={stat.number!} suffix={stat.suffix ?? ""} />
-                </strong>
-                <p>
-                  {stat.label && <b>{stat.label}</b>}
-                  {stat.note}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
+      {stats.length > 0 && (
+        <div className={styles.stage}>
+          <Glow />
+          <div className={`w ${styles.stats}`}>
+            {stats.map((stat, i) => {
+              // a share is filled to that share, anything else to the brim
+              const level = stat.suffix.startsWith("%")
+                ? Math.min(1, stat.number / 100)
+                : 1;
+              // the ones that share a row share a size
+              const length = i ? Math.max(...lengths.slice(1)) : lengths[0];
+              return (
+                <div key={stat.id} className={styles.stat} data-pool="">
+                  <span data-reveal="rule" className={styles.line} aria-hidden="true" />
+                  <u className={styles.cross} aria-hidden="true" />
+                  <strong style={{ "--length": length } as CSSProperties}>
+                    <Liquid level={level}>
+                      <CountUp value={stat.number} suffix={stat.suffix} />
+                    </Liquid>
+                  </strong>
+                  <p data-reveal="lines" style={order(i + 2)}>
+                    {stat.label && <b>{stat.label}</b>}
+                    {stat.note}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {rows.length > 0 && (
+        <dl className={`w ${styles.skills}`}>
+          {rows.map((row) => (
+            <div key={row.label} className={styles.row}>
+              <dt>
+                <span data-reveal="rule" className={styles.line} aria-hidden="true" />
+                <span data-reveal="fade" className={styles.label}>
+                  {row.label}
+                </span>
+              </dt>
+              <dd data-reveal="lines">
+                {row.lines.map((names, n) => (
+                  <span key={n} className={styles.names}>
+                    {names.map((name) => (
+                      <span key={name}>
+                        {name}
+                        <span className="sr-only">, </span>
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </section>
   );
 }
