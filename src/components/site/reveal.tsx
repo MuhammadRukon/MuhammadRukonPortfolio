@@ -56,7 +56,7 @@ const ready = async () => {
     smooth = now - last < 50 ? smooth + 1 : 0;
     last = now;
   }
-  await risen(); // its font may have come meanwhile
+  await Promise.allSettled([risen()]); // its font may have come meanwhile; the cap cancels it
 };
 
 /** Mounted once. Marks every [data-reveal] element with data-shown the first time it is seen. */
