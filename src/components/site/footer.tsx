@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Home } from "@payload-types";
-import { Glow, Liquid } from "./liquid";
+import { Liquid } from "./liquid";
 import styles from "./footer.module.css";
 
 const names: Record<string, string> = {
@@ -38,7 +38,6 @@ export function Footer({ home }: { home: Home }) {
 
   return (
     <footer className={styles.footer}>
-      <Glow reach={0.4} />
       <div className={`w ${styles.inner}`}>
         {/* the hero's lines, so the page closes the way it opened */}
         <div className={styles.grid} aria-hidden="true">

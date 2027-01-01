@@ -47,7 +47,7 @@
 }
 
 .glow {
-  --w: var(--glow-w, max(1300px, 110vw));
+  --w: max(1300px, 110vw);
   position: absolute;
   z-index: -1;
   opacity: var(--glow, 1);
