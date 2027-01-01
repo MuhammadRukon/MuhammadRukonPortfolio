@@ -102,18 +102,18 @@
 /* the lines keep to the container, the letters run edge to edge; the liquid runs through it under the cursor or a finger */
 .word {
   position: relative;
-  padding-block: clamp(32px, 2.8vw, 48px) var(--s-16);
+  padding-block: clamp(32px, 2.8vw, 48px) var(--s-12);
   touch-action: pan-y pinch-zoom; /* sideways stirs, up and down still scrolls */
   cursor: default;
   user-select: none;
 }
 /*
  * Sized and placed by the ink, not the box: the letters are 2.521em wide, start .11em into the box
- * and stand on a baseline .053em above its bottom. cqw is the footer's width.
+ * and end .039em above its bottom. cqw is the footer's width.
  */
 .word > span {
   --edge: max(var(--s-16), 1.6cqw);
-  margin-bottom: -0.053em;
+  margin-bottom: -0.039em;
   margin-left: calc(50% - 50cqw + var(--edge) - 0.11em);
   font-size: calc((100cqw - 2 * var(--edge)) / 2.521);
 }
@@ -149,6 +149,9 @@
 }
 
 @media (min-width: 701px) {
+  .word {
+    padding-bottom: var(--s-16);
+  }
   .last {
     padding-top: var(--s-4);
   }
