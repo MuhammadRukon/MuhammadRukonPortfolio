@@ -10,6 +10,12 @@ type Layer = "menu" | "contact" | null;
 
 const CONTACT = "#contact";
 
+/** Stepping back to an address like #about would otherwise scroll to the top of that section. */
+const stay = () => {
+  const top = window.scrollY;
+  requestAnimationFrame(() => window.scrollTo({ top, behavior: "instant" }));
+};
+
 /** Wordmark and two buttons, on screen at every scroll position and above both layers. */
 export function Header({
   links,
@@ -50,15 +56,19 @@ export function Header({
     show(null);
     if (!wasContact || location.hash !== CONTACT) return;
     // Opened by a click: step back over the entry it added. A direct visit has none to go back to.
-    if (history.state?.contact) history.back();
-    else history.replaceState(history.state, "", location.pathname + location.search);
+    if (history.state?.contact) {
+      window.addEventListener("popstate", stay, { once: true });
+      history.back();
+    } else history.replaceState(history.state, "", location.pathname + location.search);
   }, [show]);
 
   useEffect(() => {
     // The address says whether the panel is open, so back, forward and shared links all work.
     const sync = () => {
-      if (location.hash === CONTACT) show("contact");
-      else if (current.current === "contact") show(null);
+      if (location.hash === CONTACT) return show("contact");
+      if (current.current !== "contact") return;
+      stay();
+      show(null);
     };
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button) return;
