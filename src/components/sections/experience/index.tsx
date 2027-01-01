@@ -130,12 +130,7 @@ export function Experience({
                 <div data-reveal="fade">
                   <h3>{title}</h3>
                   <p className={styles.when}>
-                    <span>{period}</span>
-                    {place && (
-                      <span>
-                        <Place text={place} />
-                      </span>
-                    )}
+                    <span>{period}</span> {place && <span>{place}</span>}
                   </p>
                   {points.length > 0 && (
                     <ul className={styles.points}>

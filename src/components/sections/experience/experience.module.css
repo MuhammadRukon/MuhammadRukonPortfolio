@@ -68,6 +68,9 @@
   background: var(--o);
   transform-origin: top;
 }
+:global(html.js) .line i {
+  transform: scaleY(0); /* until the script places it */
+}
 .side {
   display: none;
 }
@@ -129,10 +132,6 @@
   margin-top: var(--s-16);
   color: var(--mid);
 }
-.when small {
-  margin-left: var(--s-12);
-}
-.entry small,
 .where small {
   color: var(--mid);
 }
@@ -141,6 +140,7 @@
   gap: var(--s-12);
   max-width: 34em;
   margin-top: var(--s-24);
+  padding-right: var(--s-16); /* clear of the hairline */
 }
 .points strong {
   color: var(--o);
@@ -157,7 +157,7 @@
   top: 72px;
   display: block;
   margin-inline: calc(50% - 50vw);
-  padding: var(--s-4) calc(50vw - 50%) var(--s-12);
+  padding: var(--s-16) calc(50vw - 50%) var(--s-12);
   background: #000;
   border-bottom: 1px solid #ffffff26;
 }
@@ -177,6 +177,7 @@
 }
 .period {
   order: 1;
+  align-items: end;
   padding-bottom: var(--s-4);
   color: var(--mid);
   font-size: var(--text-small);
