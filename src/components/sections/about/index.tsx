@@ -58,7 +58,7 @@ export function About({ home, skills }: { home: Home; skills: Skill[] }) {
           </div>
         </div>
         {home.about && (
-          <p data-reveal="lines" className={styles.text}>
+          <p data-reveal="lines" className="text-lead">
             {home.about}
           </p>
         )}
@@ -89,7 +89,7 @@ export function About({ home, skills }: { home: Home; skills: Skill[] }) {
                     </Liquid>
                   </strong>
                   <p data-reveal="lines" style={order(i + 2)}>
-                    {stat.label && <b>{stat.label}</b>}
+                    {stat.label && <b className="text-subtitle">{stat.label}</b>}
                     {stat.note}
                   </p>
                 </div>
@@ -104,13 +104,13 @@ export function About({ home, skills }: { home: Home; skills: Skill[] }) {
             <div key={row.label} className={styles.row}>
               <dt>
                 <span data-reveal="rule" className={styles.line} aria-hidden="true" />
-                <span data-reveal="fade" className={styles.label}>
+                <span data-reveal="fade" className={`${styles.label} text-small font-medium`}>
                   {row.label}
                 </span>
               </dt>
               <dd data-reveal="lines">
                 {row.lines.map((names, n) => (
-                  <span key={n} className={styles.names}>
+                  <span key={n} className={`${styles.names} text-skill`}>
                     {names.map((name) => (
                       <span key={name}>
                         {name}
