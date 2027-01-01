@@ -1,27 +1,9 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import type { Project } from "@payload-types";
 import { SectionHeading } from "@/components/site/section-heading";
-import { Badge } from "./badge";
 import { Picture } from "./picture";
+import { Wall } from "./wall";
 import styles from "./work.module.css";
-
-// The concept's seven placements. A slot's `sizes` describes the picture, which is wider than its tile.
-const slots = [
-  { px: 745, vw: 55 },
-  { px: 487, vw: 37 },
-  { px: 848, vw: 62 }, // wide
-  { px: 487, vw: 37 },
-  { px: 745, vw: 55 },
-  { px: 745, vw: 55 },
-  { px: 487, vw: 37 },
-];
-const WIDE = 2;
-
-/** Projects past the seventh repeat from the wide card; a card left without its partner is wide too. */
-function slotFor(i: number, total: number) {
-  const slot = i < WIDE ? i : WIDE + ((i - WIDE) % 5);
-  return i === total - 1 && [0, 3, 5].includes(slot) ? WIDE : slot;
-}
 
 /** Black or white, whichever reads better on a `#rrggbb` tile. */
 function textOn(color: string) {
@@ -31,67 +13,109 @@ function textOn(color: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? "#000" : "#fff";
 }
 
+/** A name too long for one huge line breaks where its two lines are closest in length. */
+function linesOf(title: string) {
+  const words = title.trim().split(/\s+/);
+  if (title.length < 10 || words.length < 2) return [words.join(" ")];
+  const splits = words.slice(1).map((_, i) => [
+    words.slice(0, i + 1).join(" "),
+    words.slice(i + 1).join(" "),
+  ]);
+  const longest = (lines: string[]) => Math.max(...lines.map((line) => line.length));
+  return splits.reduce((best, split) => (longest(split) < longest(best) ? split : best));
+}
+
+/** What a card shows. The floor shows it a second time, upside down, with an empty `alt`. */
+function Face({ project, alt }: { project: Project; alt: string }) {
+  const image = typeof project.image === "object" ? project.image : null;
+  const tile = project.tileColor?.trim() || "#e3c7a6";
+  return (
+    <span className={styles.face} style={{ background: tile, color: textOn(tile) }}>
+      {image?.url ? (
+        <Picture
+          src={image.url}
+          alt={alt}
+          width={image.width || 1280}
+          height={image.height || 800}
+          sizes="(max-width: 1000px) 90vw, 44vw"
+        />
+      ) : (
+        <span className={styles.figure}>
+          <b data-word={project.figure ? undefined : ""}>{project.figure || project.title}</b>
+          {project.figure && project.figureLabel}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function Work({ projects }: { projects: Project[] }) {
   if (!projects.length) return null;
 
   return (
-    <section id="work" className="sec" style={{ paddingTop: 0 }}>
-      <div className="w">
-        <SectionHeading chip="Projects" title="Selected" muted="work" />
-        <ul className={styles.works}>
-          {projects.map((project, i) => {
-            const slot = slotFor(i, projects.length);
-            const image = typeof project.image === "object" ? project.image : null;
-            const tile = project.tileColor?.trim() || "#e3c7a6";
-            return (
-              <li
-                key={project.id}
-                className={styles[`p${slot}`]}
-                data-reveal="grow-scroll"
-              >
-                <a className={styles.card} href={project.link} data-card="">
-                  <span
-                    className={styles.pic}
-                    style={{ background: tile, color: textOn(tile) } as CSSProperties}
-                  >
-                    {image?.url ? (
-                      <Picture
-                        src={image.url}
-                        alt={image.alt || `${project.title} home page`}
-                        width={image.width || 1280}
-                        height={image.height || 800}
-                        sizes={`(max-width: 700px) 105vw, (min-width: 1410px) ${slots[slot].px}px, ${slots[slot].vw}vw`}
-                      />
-                    ) : project.figure ? (
-                      <span className={styles.num}>
-                        <b>{project.figure}</b>
-                        {project.figureLabel}
-                      </span>
-                    ) : (
-                      <span className={styles.num}>
-                        <strong>{project.title}</strong>
+    <Wall className={styles.section} count={projects.length}>
+      <div className={styles.stage}>
+        <div className={`w ${styles.heading}`}>
+          <SectionHeading chip="Projects" title="Selected" muted="work" />
+        </div>
+        <div className={styles.view} data-view="">
+          <ul className={styles.ring} data-ring="">
+            {projects.map((project, i) => {
+              const lines = linesOf(project.title);
+              const size = {
+                "--chars": Math.max(...lines.map((line) => line.length)),
+                "--lines": lines.length,
+              } as CSSProperties;
+              const image = typeof project.image === "object" ? project.image : null;
+              return (
+                <li key={project.id} className={styles.item}>
+                  <a className={styles.card} href={project.link} style={size}>
+                    <span className="sr-only">{project.title}</span>
+                    {/* one span per letter: each stands on the curved wall by itself */}
+                    <span className={styles.name} data-name="" aria-hidden="true">
+                      {lines.map((line, l) => (
+                        <Fragment key={l}>
+                          {l > 0 && (
+                            <>
+                              {" "}
+                              <br />
+                            </>
+                          )}
+                          {Array.from(line, (letter, n) =>
+                            letter === " " ? " " : (
+                              <i key={n} data-bend="">
+                                {letter}
+                              </i>
+                            )
+                          )}
+                        </Fragment>
+                      ))}
+                    </span>
+                    <span className={styles.meta} data-bend="">
+                      <b aria-hidden="true">({String(i + 1).padStart(2, "0")})</b>{" "}
+                      {project.category}
+                    </span>
+                    {project.blurb && (
+                      <span className={styles.blurb} data-bend="">
+                        {project.blurb}
                       </span>
                     )}
-                  </span>
-                  <span className={styles.cap}>
-                    <svg className="star" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2 4.2 19.8"
-                        stroke="currentColor"
-                        strokeWidth="2.6"
+                    <span className={styles.pic} data-bend="" data-pic="">
+                      <Face
+                        project={project}
+                        alt={image?.alt || `${project.title} home page`}
                       />
-                    </svg>
-                    {project.title}
-                    {project.category && <span>{project.category}</span>}
-                  </span>
-                  {project.blurb && <span className={styles.blurb}>{project.blurb}</span>}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+                    </span>
+                    <span className={styles.mirror} data-bend="" aria-hidden="true">
+                      <Face project={project} alt="" />
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
-      <Badge />
-    </section>
+    </Wall>
   );
 }
