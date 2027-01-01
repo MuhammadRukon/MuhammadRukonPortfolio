@@ -62,7 +62,7 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
         </div>
         <div className={styles.fade} />
         {home.intro && (
-          <p className={styles.intro}>
+          <p className={`${styles.intro} text-small font-semibold uppercase`}>
             {home.intro.split(/\s+/).flatMap((word, i) => [
               <span key={i} suppressHydrationWarning>
                 {word}
@@ -71,7 +71,7 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
             ])}
           </p>
         )}
-        <p className={styles.who}>Muhammad Sheikh</p>
+        <p className={`${styles.who} text-small font-semibold`}>Muhammad Sheikh</p>
         <h1 className={styles.name}>{NAME}</h1>
         <script dangerouslySetInnerHTML={{ __html: startText }} />
         <Parallax />
@@ -107,19 +107,19 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
                     alt={`${card.title} home page`}
                   />
                 ) : (
-                  <span className={styles.figure}>
+                  <span className={`${styles.figure} text-label`}>
                     {card.figure ? (
                       <>
                         <b>{card.figure}</b>
                         {card.figureLabel}
                       </>
                     ) : (
-                      <strong>{card.title}</strong>
+                      <strong className="text-subtitle uppercase">{card.title}</strong>
                     )}
                   </span>
                 )}
               </span>
-              <span className={styles.cap}>
+              <span className={`${styles.cap} text-label`}>
                 <svg className="star" viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2 4.2 19.8"
@@ -144,10 +144,10 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
               />
             </span>
             <span className={styles.text}>
-              <small>Let’s talk</small>
+              <small className="text-label">Let’s talk</small>
               <span>
-                <b>{NAME}</b>
-                <small>Software engineer</small>
+                <b className="text-small font-semibold">{NAME}</b>
+                <small className="text-label">Software engineer</small>
               </span>
             </span>
             <b className={styles.arrow}>
