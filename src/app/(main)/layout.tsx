@@ -21,13 +21,16 @@ export const metadata: Metadata = {
 // Runs before first paint. `js` stays for the life of the page; `motion` turns on the hidden
 // starting states and is dropped if the reveal script is late.
 // `loading` shows the loader, on the first page of a session only, until __lift() is called: by
-// reveal.tsx once the page is ready, or here after 4s whatever happened to the other scripts.
+// reveal.tsx once the page is ready, or here in time to be gone by 4s whatever happened to the
+// other scripts. `flood` is its coffee covering the screen first.
 const boot = `(function(){var w=window,d=document,c=d.documentElement.classList,up;c.add("js","motion");
+function late(){if(!w.__reveal)c.remove("motion")}
+function lift(){performance.mark("lift");c.remove("flood");c.replace("loading","lifting");setTimeout(function(){c.remove("lifting")},550);try{sessionStorage.setItem("loaded","1")}catch(e){}late();up()}
 w.__lifted=new Promise(function(r){up=r});
-w.__lift=function(){if(c.contains("loading")){c.replace("loading","lifting");performance.mark("lift");try{sessionStorage.setItem("loaded","1")}catch(e){}setTimeout(function(){c.remove("lifting")},650)}up()};
+w.__lift=function(){if(!c.contains("loading")||c.contains("flood"))return;c.add("flood");setTimeout(lift,matchMedia("(prefers-reduced-motion: reduce)").matches?0:350)};
 try{if(!sessionStorage.getItem("loaded"))c.add("loading")}catch(e){}
-if(!c.contains("loading"))up();
-function f(){if(d.hidden&&(!w.__reveal||c.contains("loading")))return setTimeout(f,4000);w.__lift();if(!w.__reveal)c.remove("motion")}setTimeout(f,4000)})()`;
+var on=c.contains("loading");if(!on)up();
+function f(){if(d.hidden&&(!w.__reveal||c.contains("loading")))return setTimeout(f,4000);if(c.contains("loading"))w.__lift();else late()}setTimeout(f,on?3600:4000)})()`;
 
 export default function RootLayout({
   children,

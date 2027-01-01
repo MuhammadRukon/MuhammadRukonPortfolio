@@ -30,9 +30,9 @@ const loaded = (el: Element) => {
 /** What the loader hides: pictures, the portrait's WebGL, and hydration until frames flow again. */
 const ready = async () => {
   const hero = document.querySelector('[data-reveal="hero"]');
-  const fill = document.querySelector("[data-fill]")?.getAnimations()[0];
-  // the fill is also the least time it shows, so it never just flashes
-  await Promise.allSettled([hero && loaded(hero), fill?.finished]);
+  const joke = document.querySelector("[data-joke]")?.getAnimations()[0];
+  // the drawing plays out once, which is also the least time it shows
+  await Promise.allSettled([hero && loaded(hero), joke?.finished]);
   let last = await nextFrame();
   for (let smooth = 0; smooth < 3 && covered(); ) {
     const now = await nextFrame();
@@ -76,6 +76,9 @@ export function Reveal() {
         await Promise.race([ready(), window.__lifted]);
         if (stopped) return;
         window.__lift();
+        await window.__lifted;
+        await nextFrame(); // the lift itself is work enough for one frame
+        if (stopped) return;
       }
       io = new IntersectionObserver(
         (entries) => {
