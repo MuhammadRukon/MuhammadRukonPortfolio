@@ -7,6 +7,12 @@ is edited in the Payload admin at `/admin`. The site is always dark.
 Old routes redirect to the page sections (see `next.config.ts`). The blog is hidden for now,
 and its posts stay in Payload.
 
+## Off work videos
+
+Upload in the admin under Videos (MP4 or WebM, 50 MB at most, a new file name each time),
+then choose the video on Home: `videoPhotos`, `videoFootball`, `videoGames`. A card without a
+video is hidden, and with none the section is gone. H.264 MP4 plays in the most browsers.
+
 ## Setup
 
 1. Install dependencies: `npm ci`
