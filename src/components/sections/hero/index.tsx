@@ -10,8 +10,9 @@ const NAME = "Rukon";
 
 type Picture = { url: string; width: number; height: number };
 
-// Numbers the tagline's words by line, before first paint and again once the font is in.
-const numberLines = `(function(){var p=document.currentScript.previousElementSibling;function n(){var l=-1,t=-1;p.querySelectorAll("span").forEach(function(w){if(w.offsetTop!==t){l++;t=w.offsetTop}w.style.setProperty("--i",l)})}n();document.fonts.ready.then(n)})()`;
+// Runs as the hero text is parsed: numbers the tagline's words by line, then starts the text
+// once the font is in (1.5s at most), so it is never seen changing font.
+const startText = `(function(){var h=document.currentScript.parentElement;function n(){var l=-1,t=-1;h.querySelectorAll("p span").forEach(function(w){if(w.offsetTop!==t){l++;t=w.offsetTop}w.style.setProperty("--i",l)});h.offsetHeight}n();Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,1500)})]).then(function(){n();document.documentElement.classList.add("fonts")})})()`;
 
 /** Through the image optimizer: same origin, so WebGL may read it. */
 const optimized = (url: string) => `/_next/image?url=${encodeURIComponent(url)}&w=1200&q=90`;
@@ -60,20 +61,18 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
         </div>
         <div className={styles.fade} />
         {home.intro && (
-          <>
-            <p className={styles.intro}>
-              {home.intro.split(/\s+/).flatMap((word, i) => [
-                <span key={i} suppressHydrationWarning>
-                  {word}
-                </span>,
-                " ",
-              ])}
-            </p>
-            <script dangerouslySetInnerHTML={{ __html: numberLines }} />
-          </>
+          <p className={styles.intro}>
+            {home.intro.split(/\s+/).flatMap((word, i) => [
+              <span key={i} suppressHydrationWarning>
+                {word}
+              </span>,
+              " ",
+            ])}
+          </p>
         )}
         <p className={styles.who}>Muhammad Sheikh</p>
         <h1 className={styles.name}>{NAME}</h1>
+        <script dangerouslySetInnerHTML={{ __html: startText }} />
 
         {/* The portrait and both cards start together, once their pictures are decoded. */}
         <div data-reveal="hero" className={styles.stage}>

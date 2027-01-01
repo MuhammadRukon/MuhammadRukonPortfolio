@@ -20,10 +20,10 @@ export function Reveal() {
         .map((img) => img.decode());
       pending.push((el as Element & { ready?: Promise<unknown> }).ready);
       await Promise.race([Promise.allSettled(pending), wait(3000)]);
-      // The hero enters 1.05s after its lines began, however long its pictures took.
+      // The hero pictures enter 1.05s after its text began, however long they took.
       if (el.getAttribute("data-reveal") === "hero") {
-        const line = el.closest("header")?.querySelector("i")?.getAnimations()[0];
-        const left = line ? Math.max(0, 1050 - Number(line.currentTime)) : 0;
+        const text = el.closest("header")?.querySelector("h1")?.getAnimations()[0];
+        const left = text ? Math.max(0, 1050 - Number(text.currentTime)) : 0;
         (el as HTMLElement).style.setProperty("--wait", `${left}ms`);
       }
       el.setAttribute("data-shown", "");
