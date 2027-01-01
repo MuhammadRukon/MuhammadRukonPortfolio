@@ -284,8 +284,8 @@ export function Liquid({
   );
 }
 
-/** Warm light on the ground of its parent, drawn towards the pointer. */
-export function Glow() {
+/** Warm light on the ground of its parent, drawn `reach` of the way to the pointer. */
+export function Glow({ reach = 1 }: { reach?: number }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -296,11 +296,13 @@ export function Glow() {
       if (calm.matches) return;
       const box = ground.getBoundingClientRect();
       // the stylesheet's transition does the easing
-      glow.style.translate = `${event.clientX - box.left - box.width / 2}px ${event.clientY - box.top - box.height / 2}px`;
+      const x = (event.clientX - box.left - box.width / 2) * reach;
+      const y = (event.clientY - box.top - box.height / 2) * reach;
+      glow.style.translate = `${x}px ${y}px`;
     };
     ground.addEventListener("pointermove", move);
     return () => ground.removeEventListener("pointermove", move);
-  }, []);
+  }, [reach]);
 
   return <div ref={ref} className={styles.glow} aria-hidden="true" />;
 }

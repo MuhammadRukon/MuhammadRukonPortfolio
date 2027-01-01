@@ -38,7 +38,7 @@ export function Footer({ home }: { home: Home }) {
 
   return (
     <footer className={styles.footer}>
-      <Glow />
+      <Glow reach={0.4} />
       <div className={`w ${styles.inner}`}>
         {/* the hero's lines, so the page closes the way it opened */}
         <div className={styles.grid} aria-hidden="true">
