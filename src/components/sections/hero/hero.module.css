@@ -12,8 +12,9 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(62% 74% at 50% 44%, #a5714a 0%, #7f5233 30%, #432a19 62%, #170f0a 88%, #0c0c0c 100%)
-    #0c0c0c;
+  /* a small light behind the head, wherever .me puts it */
+  --glow: 34% 46% at 50% calc(106% - min(60%, 55vw));
+  background: radial-gradient(var(--glow), #7f5233b0 0%, #432a1980 45%, #0c0c0c00 100%), #0c0c0c;
   animation: appear 0.4s var(--ease) both;
 }
 @keyframes appear {
@@ -316,6 +317,9 @@
   }
 }
 @media (max-width: 700px) {
+  .hero::before {
+    --glow: 72% 38% at 50% calc(83% - min(44%, 71vw));
+  }
   .ghost {
     font-size: 30.4vw;
   }
