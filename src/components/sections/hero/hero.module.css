@@ -386,12 +386,11 @@
 }
 .who,
 .titles {
-  --blur: 18px;
   animation: sharpen 0.9s var(--ease) 0.5s backwards;
 }
 .intro span {
-  --blur: 10px;
-  animation: sharpen 0.6s var(--ease) calc(0.75s + var(--i, 0) * 90ms) backwards;
+  /* no blur: one per word is too much for a browser that has just started */
+  animation: surface 0.6s var(--ease) calc(0.75s + var(--i, 0) * 90ms) backwards;
 }
 .ghost {
   animation: stretch 0.9s var(--ease) 0.8s backwards;
@@ -420,7 +419,13 @@
 @keyframes sharpen {
   from {
     opacity: 0;
-    filter: blur(var(--blur));
+    filter: blur(18px);
+  }
+}
+@keyframes surface {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 @keyframes stretch {
