@@ -181,7 +181,7 @@ export function Liquid({
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       el.dataset.live = "";
 
-      const busy = head || trail.length || wave > 0.001 || (now >= began && k < 1);
+      const busy = head || trail.length || (began < Infinity && (k < 1 || wave > 0.001));
       if (busy) go();
     };
     const go = () => {
