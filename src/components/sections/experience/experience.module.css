@@ -1,69 +1,163 @@
-.rule {
-  height: 1px;
-  background: #333;
-}
-.job {
+.stack {
   display: grid;
-  grid-template-columns: 1fr 1.4fr 2.6fr;
-  gap: 24px;
-  padding: 40px 0;
+  gap: 12px;
 }
-.job h3 {
-  font-size: clamp(28px, 3vw, 44px);
+/* the further back in time, the darker the roast */
+.slot {
+  --tone: #432a19;
+  --on: #fff;
+}
+.slot:nth-child(1) {
+  --tone: #e3c7a6;
+  --on: #000;
+}
+.slot:nth-child(2) {
+  --tone: #c4956a;
+  --on: #000;
+}
+.slot:nth-child(3) {
+  --tone: #7f5233;
+}
+.card {
+  position: relative;
+  background: var(--tone);
+  color: var(--on);
+}
+.body {
+  container-type: inline-size;
+  padding: clamp(20px, 2.8vw, 40px);
+}
+.date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 0.5em;
+  font-size: clamp(20px, 3vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.date b {
+  margin-left: -0.05em;
+  font-size: min(132cqw / var(--length), 25svh);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.76;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* the hero's line with a cross at either end */
+.rule {
+  position: relative;
+  height: 1px;
+  margin-block: clamp(22px, 2.6vw, 36px);
+}
+.rule i {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.4;
+}
+.rule u {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(currentColor, currentColor) 50% / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) 50% / 100% 1px no-repeat;
+}
+.rule u:last-child {
+  right: -5px;
+  left: auto;
+}
+.what {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 18px 40px;
+}
+.what h3 {
+  max-width: 18em;
+  font-size: clamp(28px, 3.6vw, 52px);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.05em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
-.date,
-.place {
-  color: #b5b5b5;
+/* a degree: no points beside it, and "BSc" keeps its case */
+.what[data-long] {
+  grid-template-columns: 1fr;
+}
+.what[data-long] h3 {
+  text-transform: none;
 }
 .place {
   margin-top: 10px;
 }
-.job li {
-  position: relative;
-  padding: 0 0 14px 24px;
-  color: #d8d8d8;
+.what ul {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
 }
-.job li::before {
+.what li {
+  position: relative;
+  padding-left: 24px;
+}
+.what li::before {
   content: "";
   position: absolute;
+  top: 0.45em;
   left: 0;
-  top: 0.5em;
   width: 8px;
   height: 8px;
-  background: var(--o);
-}
-.schools {
-  display: grid;
-  gap: 16px;
-  padding-top: 32px;
-}
-.edu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 40px;
-  color: #b5b5b5;
-}
-.edu b {
-  color: #fff;
-  font-weight: 600;
+  background: currentColor;
 }
 
-@media (max-width: 1000px) {
-  .job {
-    grid-template-columns: 1fr 2fr;
-  }
+@media (max-width: 700px) {
   .date {
-    grid-column: 1 / -1;
-    grid-row: 1;
+    display: grid;
+  }
+  .date b {
+    font-size: calc(172cqw / var(--length));
+  }
+  .what {
+    grid-template-columns: 1fr;
+  }
+  .what ul {
+    font-size: 16px;
   }
 }
-@media (max-width: 700px) {
-  .job {
-    grid-template-columns: 1fr;
+
+/* each card pins under the header, its top edge left showing, and the next slides over it */
+@media (prefers-reduced-motion: no-preference) {
+  /* not a grid: a grid item can only stick within its own row */
+  :global(html.js) .stack {
+    display: block;
+  }
+  :global(html.js) .slot {
+    position: sticky;
+    /* one that is too tall for the screen pins by its lower edge, so that all of it is seen */
+    top: min(92px + var(--i) * 10px, 100svh - var(--h, 0px) - 16px);
+  }
+  :global(html.js) .slot + .slot {
+    margin-top: 22svh;
+  }
+  :global(html.js) .card {
+    min-height: var(--h);
+    transform: scale(calc(1 - 0.05 * var(--cover, 0)));
+    transform-origin: top;
+  }
+  :global(html.js) .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: calc(0.55 * var(--cover, 0));
+    pointer-events: none;
   }
 }
