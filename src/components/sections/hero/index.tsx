@@ -3,6 +3,7 @@ import Image from "next/image";
 import { preload } from "react-dom";
 import type { Home, Media, Project } from "@payload-types";
 import { Picture as LazyPicture } from "@/components/sections/work/picture";
+import { Parallax } from "./parallax";
 import { Portrait } from "./portrait";
 import styles from "./hero.module.css";
 
@@ -73,6 +74,7 @@ export function Hero({ home, projects }: { home: Home; projects: Project[] }) {
         <p className={styles.who}>Muhammad Sheikh</p>
         <h1 className={styles.name}>{NAME}</h1>
         <script dangerouslySetInnerHTML={{ __html: startText }} />
+        <Parallax />
 
         {/* The portrait and both cards start together, once their pictures are decoded. */}
         <div data-reveal="hero" className={styles.stage}>

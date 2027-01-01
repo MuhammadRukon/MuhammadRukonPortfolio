@@ -137,6 +137,8 @@ export function Portrait({
 
       let trail: Blob[] = [];
       let head: { x: number; y: number } | null = null;
+      // where the pointer is on screen; the portrait moves under it (parallax, scroll)
+      let pointer: { x: number; y: number } | null = null;
       let headRadius = 0;
       let idleSince = performance.now();
       let sweep = calm.matches ? null : idleSince + 400;
@@ -152,13 +154,22 @@ export function Portrait({
       // The blob under the pointer shrinks away like the rest instead of vanishing.
       const release = (now: number) => {
         if (head) add({ ...head, r: headRadius, born: now, grows: false });
-        head = null;
+        head = pointer = null;
         headRadius = 0;
         idleSince = now;
       };
 
+      const under = (at: { x: number; y: number }) => {
+        const box = face.getBoundingClientRect();
+        return { x: ((at.x - box.left) / box.width) * ar, y: (at.y - box.top) / box.height };
+      };
+
       const frame = (now: number) => {
         raf = 0;
+        if (pointer) {
+          hero.dispatchEvent(new CustomEvent("hero:tick", { detail: now }));
+          head = under(pointer);
+        }
         if (sweep !== null) {
           const k = (now - sweep) / SWEEP;
           if (k >= 1) {
@@ -217,15 +228,12 @@ export function Portrait({
       };
 
       const follow = (event: PointerEvent) => {
-        const box = face.getBoundingClientRect();
         const now = performance.now();
         if (sweep !== null) release(now);
         sweep = null;
         idleSince = now;
-        head = {
-          x: ((event.clientX - box.left) / box.width) * ar,
-          y: (event.clientY - box.top) / box.height,
-        };
+        pointer = { x: event.clientX, y: event.clientY };
+        head = under(pointer);
       };
       const leave = () => {
         if (sweep === null) release(performance.now());

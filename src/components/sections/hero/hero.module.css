@@ -88,7 +88,6 @@
   left: 48%;
   bottom: -6%;
   height: 101%;
-  translate: -50%;
 }
 .face {
   position: absolute;
@@ -315,6 +314,20 @@
   .mini {
     height: 72px;
   }
+}
+
+/* parallax (parallax.tsx); translate, as the entrance owns transform */
+.grid,
+.ghost,
+.intro,
+.who,
+.name,
+.polar,
+.talk {
+  translate: var(--x, 0px) var(--y, 0px);
+}
+.me {
+  translate: calc(-50% + var(--x, 0px)) var(--y, 0px);
 }
 
 /*
