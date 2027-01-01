@@ -16,7 +16,7 @@ import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { Media } from "@/collections/Media";
 import { Experience } from "@/collections/Experience";
 import { Projects } from "@/collections/Projects";
-import { Videos } from "@/collections/Videos";
+import { Videos, videoUploadToken } from "@/collections/Videos";
 import { Messages } from "@/collections/Messages";
 
 const filename = fileURLToPath(import.meta.url);
@@ -46,6 +46,15 @@ export default buildConfig({
       clientUploads: true,
       token: process.env.BLOB_READ_WRITE_TOKEN,
     }),
+    // Put the size and type limits on the video upload token (see videoUploadToken).
+    (config) => {
+      if (!process.env.BLOB_READ_WRITE_TOKEN) return config; // local disk, no token route
+      const route = config.endpoints?.find((e) => e.path === "/vercel-blob-client-upload-route");
+      // Fail loudly rather than lose the limits after a plugin upgrade.
+      if (!route) throw new Error("Video upload token route not found");
+      route.handler = videoUploadToken;
+      return config;
+    },
   ],
 
   // Define and configure your collections in this array

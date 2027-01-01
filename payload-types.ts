@@ -245,7 +245,7 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * MP4 or WebM, 50 MB at most. Give each file a new name: reusing one can overwrite the older video.
+ * MP4 or WebM, 50 MB at most. Give each file a new name.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "videos".
